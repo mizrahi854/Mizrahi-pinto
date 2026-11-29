@@ -12,7 +12,7 @@ const MAP = GEN as Record<string, Entry>;
  *    AND the rest of the name has no processing qualifier that would change what the food looks like.
  * Packaged products (Open Food Facts) never get a generic photo – they keep their own packshot or the clean default.
  */
-const BLOCK = /(אבקה|מיובש|מיובשת|מיובשים|מיץ|רסק|תרכיז|קפוא|קפואה|משומר|משומרת|שימורים|ממותק|מסוכר|מטוגן|מטוגנת|קמח|שמן|רוטב|ממרח|מרק|חטיף|תינוק|תינוקות|פירה|ריבה|קלוי בשמן)/;
+const BLOCK = /(אבקה|אבקת|אינסטנט|מיובש|מיובשת|מיובשים|מיץ|רסק|תרכיז|קפוא|קפואה|משומר|משומרת|שימורים|ממותק|מסוכר|עם סוכר|מטוגן|מטוגנת|טוגנים|צ'יפס|קמח|שמן|רוטב|ממרח|מרק|חטיף|תינוק|תינוקות|פירה|ריבה|קלוי|קלויים|קלויה|אפוי|אפויה|מבושל|מבושלת|בציפוי|מלבין|קפוצ'ינו|תחליף|מקלות|טבעות|אצבעות|שטוחים|ללא גלוטן|דגנים|מתירס|פוקצ'ינה|קלות)/;
 const byId = new Map<string, string>();
 const byName = new Map<string, string>();
 for (const [slug, e] of Object.entries(MAP)) {

@@ -1,1 +1,293 @@
-{}
+{
+ "granola": {
+  "title": "File:Chewy-Granola-Bar.jpg",
+  "author": "Evan-Amos",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chewy-Granola-Bar.jpg",
+  "foods": [
+   "f070"
+  ],
+  "names": [
+   "גרנולה"
+  ]
+ },
+ "tomato": {
+  "title": "File:Tomato je.jpg",
+  "author": "Softeis",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg",
+  "foods": [
+   "f082"
+  ],
+  "names": [
+   "עגבניה",
+   "עגבנייה"
+  ]
+ },
+ "almonds": {
+  "title": "File:Almonds - in shell, shell cracked open, shelled, blanched.jpg",
+  "author": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg",
+  "foods": [
+   "f090"
+  ],
+  "names": [
+   "שקדים"
+  ]
+ },
+ "olive-oil": {
+  "title": "File:Bottle of olive oil.jpg",
+  "author": "margenauer from Pixabay",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bottle_of_olive_oil.jpg",
+  "foods": [
+   "f088"
+  ],
+  "names": [
+   "שמן זית"
+  ]
+ },
+ "coffee": {
+  "title": "File:Cup of coffee with beans.jpg",
+  "author": "Petr Kratochvil",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cup_of_coffee_with_beans.jpg",
+  "foods": [
+   "f106"
+  ],
+  "names": [
+   "קפה שחור"
+  ]
+ },
+ "apple": {
+  "title": "File:Honeycrisp-Apple.jpg",
+  "author": "Evan-Amos",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg",
+  "foods": [
+   "f074"
+  ],
+  "names": [
+   "תפוח עץ",
+   "תפוח"
+  ]
+ },
+ "falafel": {
+  "title": "File:13 falafels.jpg",
+  "author": "Tiia Monto",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:13_falafels.jpg",
+  "foods": [
+   "f102"
+  ],
+  "names": [
+   "פלאפל"
+  ]
+ },
+ "carrot": {
+  "title": "File:Vegetable-Carrot-Bundle-wStalks.jpg",
+  "author": "Evan-Amos",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg",
+  "foods": [
+   "f083"
+  ],
+  "names": [
+   "גזר"
+  ]
+ },
+ "walnuts": {
+  "title": "File:W Nuss Gr 99.jpg",
+  "author": "Horst Frank",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:W_Nuss_Gr_99.jpg",
+  "foods": [
+   "f091"
+  ],
+  "names": [
+   "אגוזי מלך"
+  ]
+ },
+ "banana": {
+  "title": "File:Banana Fruit.JPG",
+  "author": "ZooFari",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana_Fruit.JPG",
+  "foods": [
+   "f073"
+  ],
+  "names": [
+   "בננה"
+  ]
+ },
+ "crackers": {
+  "title": "File:Ritz Cracker.jpg",
+  "author": "ZooFari",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ritz_Cracker.jpg",
+  "foods": [
+   "f068"
+  ],
+  "names": [
+   "קרקרים"
+  ]
+ },
+ "tortilla": {
+  "title": "File:Flour tortilla.jpg",
+  "author": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Flour_tortilla.jpg",
+  "foods": [
+   "f066"
+  ],
+  "names": [
+   "טורטיה",
+   "טורטייה"
+  ]
+ },
+ "avocado-x": {
+  "title": "File:Persea americana from Canadian supermarket.jpg",
+  "author": "Wilfredor",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Persea_americana_from_Canadian_supermarket.jpg",
+  "foods": [
+   "f085"
+  ],
+  "names": [
+   "אבוקדו"
+  ]
+ },
+ "olives": {
+  "title": "File:Green olives.jpg",
+  "author": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_olives.jpg",
+  "foods": [
+   "f094"
+  ],
+  "names": [
+   "זיתים ירוקים"
+  ]
+ },
+ "rice-x": {
+  "title": "File:A bowl of rice.jpg",
+  "author": "Douglas Perkins",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_bowl_of_rice.jpg",
+  "foods": [
+   "f050"
+  ],
+  "names": []
+ },
+ "salmon-x": {
+  "title": "File:Salmon2.jpg",
+  "author": "Tiia Monto",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Salmon2.jpg",
+  "foods": [
+   "f034"
+  ],
+  "names": []
+ },
+ "dates": {
+  "title": "File:Świeży daktyle odmiany MEDJOOL.jpg",
+  "author": "ORGANIChouse",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%C5%9Awie%C5%BCy_daktyle_odmiany_MEDJOOL.jpg",
+  "foods": [
+   "f080"
+  ],
+  "names": [
+   "תמר",
+   "תמרים"
+  ]
+ },
+ "strawberry": {
+  "title": "File:Three Strawberries on White.jpg",
+  "author": "Darren Hester (Macon, Georgia USA)",
+  "license": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Three_Strawberries_on_White.jpg",
+  "foods": [
+   "f077"
+  ],
+  "names": [
+   "תותים",
+   "תות שדה",
+   "תות"
+  ]
+ },
+ "egg-fried": {
+  "title": "File:Fried egg, sunny side up.jpg",
+  "author": "David Benbennick",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried_egg,_sunny_side_up.jpg",
+  "foods": [
+   "f039"
+  ],
+  "names": [
+   "ביצת עין",
+   "ביצה מטוגנת"
+  ]
+ },
+ "feta": {
+  "title": "File:Feta Cheese.jpg",
+  "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+  "license": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Feta_Cheese.jpg",
+  "foods": [
+   "f008"
+  ],
+  "names": [
+   "גבינה בולגרית",
+   "פטה"
+  ]
+ },
+ "pretzel": {
+  "title": "File:Pretzel.jpg",
+  "author": "unknown",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Pretzel.jpg",
+  "foods": [
+   "f071"
+  ],
+  "names": []
+ },
+ "pear": {
+  "title": "File:Pear DS.jpg",
+  "author": "Augustus Binu : flickr",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pear_DS.jpg",
+  "foods": [
+   "f076"
+  ],
+  "names": [
+   "אגס"
+  ]
+ },
+ "roll": {
+  "title": "File:Fresh made bread 09.jpg",
+  "author": "FranHogan",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_made_bread_09.jpg",
+  "foods": [
+   "f065"
+  ],
+  "names": [
+   "לחמניה",
+   "לחמנייה"
+  ]
+ },
+ "bread-white": {
+  "title": "File:Transparent Slice of Sara Lee white whole grain bread in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.png",
+  "author": "User:Famartin",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Transparent_Slice_of_Sara_Lee_white_whole_grain_bread_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.png",
+  "foods": [
+   "f061"
+  ],
+  "names": [
+   "לחם לבן"
+  ]
+ }
+}
