@@ -5,7 +5,7 @@ import { kvGet, kvSet } from './kv';
  * Web/PWA: the Open Food Facts (Israel) dataset is a separate static file (keeps the app bundle small).
  * It is fetched once, stored in IndexedDB, and also precached by the service worker → works offline.
  */
-const VERSION = 'off-il@4';
+const VERSION = 'off-il@5';
 export async function loadOffRaw(): Promise<unknown> {
   const cached = await kvGet<unknown>(VERSION);
   if (cached) return cached;

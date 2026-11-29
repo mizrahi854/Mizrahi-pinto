@@ -229,7 +229,7 @@ test('calculators: adult BMI only, portion conversion', async () => {
   assert.equal(gramsToPortions(150, 49.5), 3.03);
 });
 
-test('Open Food Facts rows map to foods with source, barcode, image and no invented values', async () => {
+test('Open Food Facts rows map to foods with source, barcode and no invented values; raw photos are never shown', async () => {
   const { offRowsToFoods, OFF_SOURCE } = await import('./catalog');
   const raw = { v: 1, source: 'x', img: 'https://images.openfoodfacts.org/images/products/', items: [
     ['7290000066318', 'במבה', 'Bamba', 'אסם', 'snacks', 'g', [534, 16, null, 35, null], [25, '25 g', 80], '729/000/006/6318/front_he.200.jpg', ['בוטנים']],
@@ -241,7 +241,7 @@ test('Open Food Facts rows map to foods with source, barcode, image and no inven
   assert.equal(bamba!.per100!.carbs, null, 'missing carbs stay unknown');
   assert.equal(bamba!.portions[0]!.label, 'מנה (25 g)');
   assert.equal(bamba!.packageSize, 80);
-  assert.ok(bamba!.imageUrl!.startsWith('https://images.openfoodfacts.org/'));
+  assert.equal(bamba!.imageUrl, undefined, 'no cleaned packshot -> no raw community photo (clean default tile instead)');
   assert.equal(bamba!.source, OFF_SOURCE);
   assert.equal(bamba!.verified, false);
   assert.equal(water!.imageUrl, undefined);

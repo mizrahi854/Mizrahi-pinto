@@ -34,7 +34,11 @@ export function ProductImage({ food, size = 'card', style }: { food: Pick<Food, 
   const box = [st.box, size === 'hero' ? st.hero : size === 'card' ? st.card : st.thumb, style];
 
   if (own) {
-    return <View style={box}><Image source={own} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={food.name} transition={150} /></View>;
+    return (
+      <View style={[box, st.white]}>
+        <Image source={own} style={{ position: 'absolute', top: pad, bottom: pad, left: pad, right: pad }} contentFit="contain" accessibilityLabel={food.name} transition={150} />
+      </View>
+    );
   }
   if ((food.imageUrl || food.thumbUrl) && !failed) {
     // lists use the optimised local WebP thumbnail; the product page uses the full-size original

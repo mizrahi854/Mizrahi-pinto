@@ -21,18 +21,12 @@ export const MUSCLE_ART: Partial<Record<import('./types').MuscleGroup, ImageSour
 
 /** Food id → photo (starter list ids from foods.ts). */
 export const FOOD_PHOTO: Record<string, ImageSourcePropType> = {
-  f001: require('../../assets/photos/cottage.jpg'),
-  f002: require('../../assets/photos/cottage.jpg'),
-  f003: require('../../assets/photos/cottage.jpg'),
-  f049: require('../../assets/photos/rice.jpg'),
-  f050: require('../../assets/photos/rice.jpg'),
-  f051: require('../../assets/photos/rice.jpg'),
-  f032: require('../../assets/photos/tuna.jpg'),
-  f033: require('../../assets/photos/tuna.jpg'),
-  f034: require('../../assets/photos/salmon.jpg'),
-  f085: require('../../assets/photos/avocado.jpg'),
-  f012: require('../../assets/photos/yogurt_berries.jpg'),
-  f022: require('../../assets/photos/protein_shake.jpg'),
+  // cut out on white (same studio look as the packshots); rice/salmon/avocado use the generic photo set
+  f001: require('../../assets/photos/white/cottage.jpg'),
+  f002: require('../../assets/photos/white/cottage.jpg'),
+  f003: require('../../assets/photos/white/cottage.jpg'),
+  f012: require('../../assets/photos/white/yogurt_berries.jpg'),
+  f022: require('../../assets/photos/white/protein_shake.jpg'),
 };
 
 /** Default meal images (from the approved MIZRAHI PINTO mockups) – shown until the user adds a photo. */

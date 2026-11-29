@@ -39,9 +39,10 @@ export function offRowsToFoods(raw: Raw): Food[] {
             imageCredit: { author: BRAND_IMG[code]!.brand, license: 'באישור החברה', page: BRAND_IMG[code]!.page },
           }
         : {
-            imageUrl: img ? raw.img + img : undefined,
+            // only the cleaned packshot (cut out, on white) is shown; raw community photos (hands, tables, open packs) are not
+            imageUrl: thumb ? assetUrl(`img/p/${code}@2.webp`) : undefined,
             thumbUrl: thumb ? assetUrl(`img/p/${code}.webp`) : undefined,
-            imageCredit: img ? { author: 'Open Food Facts contributors', license: 'CC BY-SA 3.0', page: `https://world.openfoodfacts.org/product/${code}` } : undefined,
+            imageCredit: thumb && img ? { author: 'Open Food Facts contributors (רקע הוסר)', license: 'CC BY-SA 3.0', page: `https://world.openfoodfacts.org/product/${code}` } : undefined,
           }),
       allergens,
       source: OFF_SOURCE,
