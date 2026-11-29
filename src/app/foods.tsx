@@ -73,8 +73,9 @@ export default function Foods() {
     else if (cat === 'frequent') list = frequentFoodIds(entries, 30).map((id) => list.find((f) => f.id === id)).filter((f): f is Food => !!f);
     else if (current.cats) list = list.filter((f) => current.cats!.includes(f.category));
     if (!debounced && cat !== 'recent' && cat !== 'frequent' && cat !== 'fav') {
-      // gallery: popular staples first, then products with photos
-      const rank = (f: Food) => { const i = POPULAR.indexOf(f.id); return i === -1 ? (f.imageUrl || FOOD_PHOTO[f.id] ? 500 : 999) : i; };
+      // gallery: popular staples that have a clean photo first, then every product with a photo, then the rest
+      const hasImg = (f: Food) => !!(f.thumbUrl || f.imageUrl || FOOD_PHOTO[f.id]);
+      const rank = (f: Food) => { const i = POPULAR.indexOf(f.id); const img = hasImg(f); return i >= 0 ? (img ? i : 300 + i) : img ? 200 : 999; };
       list = [...list].sort((a, b) => rank(a) - rank(b));
     }
     return searchLocal(list, debounced);
