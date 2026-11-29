@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import type { Food, FoodCategory } from '../data/types';
 import { loadOffRaw } from './offDataset';
 import { assetUrl } from './assetUrl';
+import BRAND from '../data/brandImages.json';
+
+/** manufacturer packshots (with the company's permission, demo) – take priority over community photos */
+const BRAND_IMG = BRAND as Record<string, { brand: string; page: string }>;
 
 /**
  * Food catalogue loader. Sources are kept separate (different licences):
@@ -27,9 +31,17 @@ export function offRowsToFoods(raw: Raw): Food[] {
       portions: sq ? [{ label: sl ? `מנה (${sl})` : 'מנה', grams: sq }] : [],
       packageSize: pq ?? undefined,
       barcode: code,
-      imageUrl: img ? raw.img + img : undefined,
-      thumbUrl: thumb ? assetUrl(`img/p/${code}.webp`) : undefined,
-      imageCredit: img ? { author: 'Open Food Facts contributors', license: 'CC BY-SA 3.0', page: `https://world.openfoodfacts.org/product/${code}` } : undefined,
+      ...(BRAND_IMG[code] && assetUrl("img/b") // native has no local asset host – keep the remote photo there
+        ? {
+            imageUrl: assetUrl(`img/b/${code}@2.webp`),
+            thumbUrl: assetUrl(`img/b/${code}.webp`),
+            imageCredit: { author: BRAND_IMG[code]!.brand, license: 'באישור החברה', page: BRAND_IMG[code]!.page },
+          }
+        : {
+            imageUrl: img ? raw.img + img : undefined,
+            thumbUrl: thumb ? assetUrl(`img/p/${code}.webp`) : undefined,
+            imageCredit: img ? { author: 'Open Food Facts contributors', license: 'CC BY-SA 3.0', page: `https://world.openfoodfacts.org/product/${code}` } : undefined,
+          }),
       allergens,
       source: OFF_SOURCE,
       verified: false,

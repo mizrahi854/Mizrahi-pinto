@@ -10,6 +10,7 @@ import { RulerPicker } from '@/components/RulerPicker';
 import { useLogTarget } from '@/store/selectors';
 import { ProductImage } from '@/components/ProductImage';
 import { useApp, findFood } from '@/store/useApp';
+import { useCatalog } from '@/lib/catalog';
 import { useMeals } from '@/store/selectors';
 import { CATEGORY_ICON, CATEGORY_LABELS } from '@/data/foods';
 import { FOOD_PHOTO } from '@/data/media';
@@ -25,6 +26,8 @@ import { pickProductImage } from '@/lib/pickImage';
 export default function FoodDetail() {
   const { id, meal: pMeal, date: pDate } = useLocalSearchParams<{ id: string; meal?: string; date?: string }>();
   const userFoods = useApp((s) => s.foods);
+  const catalogStatus = useCatalog((s) => s.status);
+  useCatalog((s) => s.version); // re-render once the lazy catalog arrives (deep links to packaged products)
   const food = findFood(id, userFoods);
   const favorites = useApp((s) => s.favorites);
   const toggleFav = useApp((s) => s.toggleFavorite);
@@ -50,7 +53,7 @@ export default function FoodDetail() {
   const date = target.date;
 
   if (!food) {
-    return <LightScreen title="מוצר"><Text style={[ls.body, { textAlign: 'center', marginTop: 30 }]}>המוצר לא נמצא</Text></LightScreen>;
+    return <LightScreen title="מוצר"><Text style={[ls.body, { textAlign: 'center', marginTop: 30 }]}>{id?.startsWith('off_') && catalogStatus !== 'ready' && catalogStatus !== 'error' ? 'טוען את המוצר…' : 'המוצר לא נמצא'}</Text></LightScreen>;
   }
   const baseUnit = food.basis === 'ml' ? 'מ״ל' : 'ג׳';
   const calc = computeFoodEntry(food, amount, unit);
@@ -93,7 +96,7 @@ export default function FoodDetail() {
       title={food.name}
       subtitle={food.brand ?? CATEGORY_LABELS[food.category]}
       right={<LIconButton icon={fav ? 'starFill' : 'star'} label={fav ? 'הסרה ממועדפים' : 'הוספה למועדפים'} onPress={() => { toggleFav(food.id); haptic.select(); }} active={fav} />}
-      heroHeight={226}
+      heroHeight={262}
       hero={
         <View style={styles.heroImgWrap}>
           <ProductImage food={food} size="hero" />
