@@ -5,7 +5,7 @@ import { LightScreen, LCard, ls } from '@/components/light';
 import { Tap, Sheet, Button, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { useLogTarget } from '@/store/selectors';
-import { useApp, allFoods } from '@/store/useApp';
+import { useApp, useAllFoods } from '@/store/useApp';
 import { useMeals } from '@/store/selectors';
 import { totalsOf } from '@/lib/engine';
 import { isAdult } from '@/lib/nutrition';
@@ -23,14 +23,14 @@ export default function SavedMeals() {
   const rename = useApp((s) => s.updateSavedMeal);
   const toBasket = useApp((s) => s.basketFromSavedMeal);
   const favorites = useApp((s) => s.favorites);
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const adult = useApp((s) => isAdult(s.profile.age));
   const meals = useMeals();
   const target = useLogTarget(params.meal, params.date);
   const [meal, setMeal] = useState(target.meal);
   const [date, setDate] = useState(target.date);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  const favFoods = allFoods(userFoods).filter((f) => favorites.includes(f.id));
+  const favFoods = foodsAll.filter((f) => favorites.includes(f.id));
 
   return (
     <LightScreen title="ארוחות קבועות" subtitle="הוספה בלחיצה אחת">

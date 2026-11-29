@@ -8,7 +8,7 @@ import { LightScreen, LCard, LPrimary, ls } from '@/components/light';
 import { Tap, toast, Badge, Sheet, Field, Button } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { Chips, Group, Note, LInput } from '@/components/forms';
-import { useApp, allFoods, tracksCalories } from '@/store/useApp';
+import { useApp, useAllFoods, tracksCalories } from '@/store/useApp';
 import { RESTAURANT_TYPES, restaurantLabel } from '@/lib/restaurants';
 import { searchLocal } from '@/lib/search';
 import { nutrientsFor } from '@/lib/nutrition';
@@ -33,7 +33,7 @@ export default function RestaurantMode() {
   const restoreDish = useApp((s) => s.restoreDish);
   const logDish = useApp((s) => s.logDish);
   const upsertRestaurant = useApp((s) => s.upsertRestaurant);
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const calories = useApp((s) => tracksCalories(s.profile));
   const allEvents = useApp((s) => s.events);
   const upcoming = useMemo(() => allEvents.filter((e) => e.type === 'restaurant' && e.date >= dateKey()).sort((a, b) => a.date.localeCompare(b.date)), [allEvents]);
@@ -48,8 +48,8 @@ export default function RestaurantMode() {
   const chosen = event?.dishIds?.map((id) => dishes.find((d) => d.id === id)).filter((d): d is RestaurantDish => !!d) ?? [];
   const dbResults = useMemo(() => {
     const query = q.trim() || (type ? RESTAURANT_TYPES.find((r) => r.key === type)!.q[0]! : '');
-    return query.length < 2 ? [] : searchLocal(allFoods(userFoods), query, 8);
-  }, [q, type, userFoods]);
+    return query.length < 2 ? [] : searchLocal(foodsAll, query, 8);
+  }, [q, type, foodsAll]);
 
   const choose = (id: string) => {
     if (!event) return;
@@ -57,7 +57,7 @@ export default function RestaurantMode() {
     toast('המנה נוספה לתכנון היציאה');
   };
   const fromDb = (foodId: string) => {
-    const f = allFoods(userFoods).find((x) => x.id === foodId)!;
+    const f = foodsAll.find((x) => x.id === foodId)!;
     const portion = f.portions.find((x) => /מנה בינונית|^מנה$|יחידה בינונית/.test(x.label)) ?? f.portions[0];
     const grams = portion?.grams ?? 100;
     const id = upsertDish({

@@ -95,6 +95,7 @@ export default function FoodDetail() {
           {photo ? <Image source={photo} style={styles.heroImg} contentFit="cover" accessibilityLabel={food.name} transition={150} />
             : food.imageUrl ? <Image source={{ uri: food.imageUrl }} style={[styles.heroImg, { backgroundColor: '#fff' }]} contentFit="contain" accessibilityLabel={`אריזה: ${food.name}`} transition={150} cachePolicy="disk" />
             : <View style={[styles.heroImg, styles.heroPh]}><Icon name={CATEGORY_ICON[food.category]} size={58} /></View>}
+          {!photo && food.imageUrl?.includes('openfoodfacts') && <Text style={styles.imgCredit}>תמונה: Open Food Facts · CC BY-SA 3.0</Text>}
         </View>
       }
       footer={
@@ -209,6 +210,7 @@ export default function FoodDetail() {
 }
 
 const styles = StyleSheet.create({
+  imgCredit: { fontFamily: fonts.regular, fontSize: 11, color: 'rgba(245,245,245,0.75)', textAlign: 'center', marginTop: 4 },
   heroImgWrap: { alignItems: 'center' },
   heroImg: { width: 190, height: 160, borderRadius: 28 },
   heroPh: { backgroundColor: 'rgba(245,121,37,0.18)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong },

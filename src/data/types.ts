@@ -7,7 +7,7 @@ export type Nutrients = {
 };
 
 export type FoodCategory =
-  | 'dairy' | 'protein' | 'meat' | 'eggs' | 'carbs' | 'bread' | 'produce' | 'fats' | 'meals' | 'drinks' | 'snacks' | 'custom';
+  | 'dairy' | 'protein' | 'meat' | 'eggs' | 'carbs' | 'bread' | 'produce' | 'fats' | 'meals' | 'drinks' | 'snacks' | 'custom' | 'other';
 
 export type Portion = { label: string; grams: number };
 

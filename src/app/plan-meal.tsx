@@ -5,7 +5,7 @@ import { LightScreen, LCard, LPrimary, ls } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { Chips, LInput, DatePick, Group, Note } from '@/components/forms';
-import { useApp, allFoods, tracksCalories } from '@/store/useApp';
+import { useApp, useAllFoods, tracksCalories } from '@/store/useApp';
 import { useMeals } from '@/store/selectors';
 import { searchLocal } from '@/lib/search';
 import { unitsFor, computeFoodEntry, totalsOf } from '@/lib/engine';
@@ -24,7 +24,7 @@ export default function PlanMeal() {
   const restore = useApp((s) => s.restorePlannedMeal);
   const eat = useApp((s) => s.eatPlannedMeal);
   const saved = useApp((s) => s.savedMeals);
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const calories = useApp((s) => tracksCalories(s.profile));
   const meals = useMeals();
   const [title, setTitle] = useState(existing?.title ?? p.title ?? '');
@@ -33,11 +33,11 @@ export default function PlanMeal() {
   const [items, setItems] = useState<MealItem[]>(existing?.items ?? []);
   const [note, setNote] = useState(existing?.note ?? '');
   const [q, setQ] = useState('');
-  const results = useMemo(() => (q.trim().length < 2 ? [] : searchLocal(allFoods(userFoods), q, 6)), [q, userFoods]);
+  const results = useMemo(() => (q.trim().length < 2 ? [] : searchLocal(foodsAll, q, 6)), [q, foodsAll]);
   const tot = totalsOf(items);
 
   const addFood = (id: string) => {
-    const f = allFoods(userFoods).find((x) => x.id === id)!;
+    const f = foodsAll.find((x) => x.id === id)!;
     const unit = unitsFor(f).find((u) => u.grams != null) ?? { label: f.basis === 'ml' ? 'מ״ל' : 'ג׳', grams: null };
     const amount = unit.grams == null ? 100 : 1;
     const c = computeFoodEntry(f, amount, unit);

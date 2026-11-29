@@ -228,3 +228,26 @@ test('calculators: adult BMI only, portion conversion', async () => {
   assert.equal(bmiAdult({ age: 15, heightCm: 170, weightKg: 60 }), null, 'no adult BMI category for minors');
   assert.equal(gramsToPortions(150, 49.5), 3.03);
 });
+
+test('Open Food Facts rows map to foods with source, barcode, image and no invented values', async () => {
+  const { offRowsToFoods, OFF_SOURCE } = await import('./catalog');
+  const raw = { v: 1, source: 'x', img: 'https://images.openfoodfacts.org/images/products/', items: [
+    ['7290000066318', 'במבה', 'Bamba', 'אסם', 'snacks', 'g', [534, 16, null, 35, null], [25, '25 g', 80], '729/000/006/6318/front_he.200.jpg', ['בוטנים']],
+    ['7290000000001', 'מים', null, null, 'drinks', 'ml', [0, null, null, null, null], [null, null, null], '', []],
+  ] as any };
+  const [bamba, water] = offRowsToFoods(raw);
+  assert.equal(bamba!.id, 'off_7290000066318');
+  assert.equal(bamba!.barcode, '7290000066318');
+  assert.equal(bamba!.per100!.carbs, null, 'missing carbs stay unknown');
+  assert.equal(bamba!.portions[0]!.label, 'מנה (25 g)');
+  assert.equal(bamba!.packageSize, 80);
+  assert.ok(bamba!.imageUrl!.startsWith('https://images.openfoodfacts.org/'));
+  assert.equal(bamba!.source, OFF_SOURCE);
+  assert.equal(bamba!.verified, false);
+  assert.equal(water!.imageUrl, undefined);
+  assert.equal(water!.basis, 'ml');
+  const r = searchLocal([...TZAMERET_FOODS, bamba!], 'במבה');
+  assert.equal(r[0]!.id, 'off_7290000066318', 'brand product found by Hebrew name');
+  assert.equal(searchLocal([bamba!], '7290000066').length, 1, 'barcode prefix search');
+  assert.equal(searchLocal([bamba!], 'bamba').length, 1, 'English name');
+});

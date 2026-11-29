@@ -11,6 +11,7 @@ import { initNotifications } from '@/lib/notifications';
 import { useAuthListener } from '@/lib/auth';
 import { startSync, pullOnLogin } from '@/lib/sync';
 import { useApp } from '@/store/useApp';
+import { loadCatalog } from '@/lib/catalog';
 
 if (Platform.OS !== 'web') {
   I18nManager.allowRTL(true);
@@ -33,6 +34,7 @@ export default function RootLayout() {
   // fill this week and next week from the recurring workout template / Shabbat plan (idempotent)
   useEffect(() => {
     if (hydrated) useApp.getState().ensureWeeks();
+    loadCatalog();
   }, [hydrated]);
   useEffect(() => {
     if (sessionMode === 'supabase') pullOnLogin().catch(() => {});

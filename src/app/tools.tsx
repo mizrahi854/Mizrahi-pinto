@@ -6,7 +6,7 @@ import { LightScreen, LCard, Segmented, ls } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { Chips, Group, LInput, Note } from '@/components/forms';
-import { useApp, allFoods, tracksCalories } from '@/store/useApp';
+import { useApp, useAllFoods, tracksCalories } from '@/store/useApp';
 import { ACTIVITY_FACTORS, estimateMaintenance, bmiAdult, isAdult, nutrientsFor, gramsToPortions, fmt, defaultMacros } from '@/lib/nutrition';
 import { searchLocal } from '@/lib/search';
 import type { Food, Profile } from '@/data/types';
@@ -92,10 +92,10 @@ function BodyCalc({ profile }: { profile: Profile }) {
 }
 
 function useFoodSearch() {
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const [q, setQ] = useState('');
   const [food, setFood] = useState<Food | null>(null);
-  const results = useMemo(() => (q.trim().length < 2 || food ? [] : searchLocal(allFoods(userFoods), q, 6)), [q, userFoods, food]);
+  const results = useMemo(() => (q.trim().length < 2 || food ? [] : searchLocal(foodsAll, q, 6)), [q, foodsAll, food]);
   const picker = (
     <View style={{ gap: 8 }}>
       <LInput label="מאכל" value={food ? food.name : q} onChangeText={(t) => { setFood(null); setQ(t); }} placeholder="חיפוש במאגר" accessibilityLabel="חיפוש מאכל" />

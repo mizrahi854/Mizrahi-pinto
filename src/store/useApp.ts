@@ -6,7 +6,8 @@ import type {
   PlannedWorkout, WorkoutTemplate, PlanEvent, PlannedMeal, ShabbatPlan, Restaurant, RestaurantDish, MealItem,
 } from '@/data/types';
 import { STARTER_FOODS } from '@/data/foods';
-import { IL_PRODUCTS } from '@/data/ilProducts';
+import { useCatalog } from '@/lib/catalog';
+import { useMemo } from 'react';
 import { TZAMERET_FOODS } from '@/data/tzameret';
 import { dateKey, nowTime, uid, weekOf, addDays } from '@/lib/dates';
 import { defaultProfile, defaultSettings, defaultShabbat, SHABBAT_MEALS, migrateState, type AppSettings } from './defaults';
@@ -557,16 +558,42 @@ export const useApp = create<State>()(
   ),
 );
 
-const BUILTIN = [...STARTER_FOODS, ...IL_PRODUCTS, ...TZAMERET_FOODS];
+const BUILTIN = [...STARTER_FOODS, ...TZAMERET_FOODS];
 const BUILTIN_BY_ID = new Map(BUILTIN.map((f) => [f.id, f]));
 let lastUser: Food[] | null = null;
+let lastVer = -1;
 let lastAll: Food[] = BUILTIN;
-/** Every searchable food: user foods first, then starter list, Israeli packaged products and Tzameret. Memoised. */
+let offById = new Map<string, Food>();
+/**
+ * Every searchable food: user foods first, then the starter list, Tzameret, and the Open Food Facts Israel
+ * catalogue (lazy). A user's own product with the same barcode replaces the OFF record (no duplicates). Memoised.
+ */
 export const allFoods = (userFoods: Food[]) => {
-  if (userFoods !== lastUser) { lastUser = userFoods; lastAll = [...userFoods, ...BUILTIN]; }
+  const c = useCatalog.getState();
+  if (userFoods !== lastUser || c.version !== lastVer) {
+    lastUser = userFoods;
+    lastVer = c.version;
+    const userCodes = new Set(userFoods.map((f) => f.barcode).filter(Boolean));
+    const userIds = new Set(userFoods.map((f) => f.id));
+    offById = new Map(c.off.map((f) => [f.id, f]));
+    lastAll = [...userFoods, ...BUILTIN, ...c.off.filter((f) => !userIds.has(f.id) && !(f.barcode && userCodes.has(f.barcode)))];
+  }
   return lastAll;
 };
-export const findFood = (id: string | undefined, userFoods: Food[]) => (id ? userFoods.find((f) => f.id === id) ?? BUILTIN_BY_ID.get(id) : undefined);
+export const findFood = (id: string | undefined, userFoods: Food[]) => {
+  if (!id) return undefined;
+  const own = userFoods.find((f) => f.id === id) ?? BUILTIN_BY_ID.get(id);
+  if (own) return own;
+  allFoods(userFoods);
+  return offById.get(id);
+};
+/** Hook form: re-renders when the user's foods change or the lazy catalogue finishes loading. */
+export function useAllFoods() {
+  const userFoods = useApp((s) => s.foods);
+  const v = useCatalog((s) => s.version);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => allFoods(userFoods), [userFoods, v]);
+}
 
 /** Target active on a given date (history aware). */
 export const targetFor = (date: string, profile: Profile, hist: TargetHistory) => {

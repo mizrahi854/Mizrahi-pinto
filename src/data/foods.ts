@@ -22,7 +22,7 @@ const U = (label: string, grams: number): Portion => ({ label, grams });
 const CUP = U('כוס', 200);
 const TBSP = U('כף', 15);
 
-const groups: Record<Exclude<FoodCategory, 'custom' | 'drinks' | 'snacks'>, Row[]> = {
+const groups: Record<Exclude<FoodCategory, 'custom' | 'drinks' | 'snacks' | 'other'>, Row[]> = {
   dairy: [
     ['קוטג׳ 3%', 'Cottage cheese 3%', n(78, 11.5, 1.5, 3), [U('גביע (250 ג׳)', 250), TBSP], { allergens: ['חלב'] }],
     ['קוטג׳ 5%', 'Cottage cheese 5%', n(95, 11, 1.5, 5), [U('גביע (250 ג׳)', 250), TBSP], { allergens: ['חלב'] }],
@@ -183,9 +183,10 @@ export const CATEGORY_LABELS: Record<FoodCategory, string> = {
   drinks: 'משקאות',
   snacks: 'חטיפים',
   custom: 'המוצרים שלי',
+  other: 'אחר',
 };
 
 export const CATEGORY_ICON: Record<FoodCategory, import('@/components/Icon').IconName> = {
   dairy: 'drop', protein: 'protein', meat: 'flame', eggs: 'bowl', carbs: 'wheat', bread: 'wheat', produce: 'sparkle',
-  fats: 'fat', meals: 'food', drinks: 'drop', snacks: 'star', custom: 'edit',
+  fats: 'fat', meals: 'food', drinks: 'drop', snacks: 'star', custom: 'edit', other: 'layers',
 };

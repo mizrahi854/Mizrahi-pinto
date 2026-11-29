@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Screen, Button, Field, T, Card, toast, Empty } from '@/components/ui';
 import { lookupBarcode } from '@/lib/openFoodFacts';
-import { useApp, allFoods } from '@/store/useApp';
+import { useApp, useAllFoods } from '@/store/useApp';
 import { colors, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
 
@@ -16,7 +16,7 @@ export default function Barcode() {
   const [notFound, setNotFound] = useState<string | null>(null);
   const handled = useRef(false);
   const upsertFood = useApp((s) => s.upsertFood);
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
 
   const resolve = async (raw: string) => {
     const c = raw.replace(/\D/g, '');
@@ -24,7 +24,7 @@ export default function Barcode() {
     setBusy(true);
     setNotFound(null);
     try {
-      const local = allFoods(userFoods).find((f) => f.barcode === c);
+      const local = foodsAll.find((f) => f.barcode === c);
       const food = local ?? (await lookupBarcode(c));
       if (!food) {
         setNotFound(c);

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Icon } from './Icon';
 import { LInput } from './forms';
-import { useApp, allFoods } from '@/store/useApp';
+import { useApp, useAllFoods } from '@/store/useApp';
 import { searchLocal } from '@/lib/search';
 import { unitsFor, computeFoodEntry } from '@/lib/engine';
 import type { MealItem } from '@/data/types';
@@ -11,11 +11,11 @@ import { haptic } from '@/lib/haptics';
 
 /** Search the food database (incl. Tzameret home cooking) and return a MealItem with a sensible default portion. */
 export function DishPicker({ onPick, suggestions = [], placeholder = 'חיפוש מאכל' }: { onPick: (i: MealItem) => void; suggestions?: string[]; placeholder?: string }) {
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const [q, setQ] = useState('');
-  const results = useMemo(() => (q.trim().length < 2 ? [] : searchLocal(allFoods(userFoods), q, 8)), [q, userFoods]);
+  const results = useMemo(() => (q.trim().length < 2 ? [] : searchLocal(foodsAll, q, 8)), [q, foodsAll]);
   const pick = (id: string) => {
-    const f = allFoods(userFoods).find((x) => x.id === id)!;
+    const f = foodsAll.find((x) => x.id === id)!;
     const units = unitsFor(f);
     const unit = units.find((u) => /בינונית|^מנה$|^יחידה$|^פרוסה/.test(u.label)) ?? units.find((u) => u.grams != null) ?? units[0]!;
     const amount = unit.grams == null ? 100 : 1;

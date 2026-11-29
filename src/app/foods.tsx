@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { LightScreen, ls , LIconButton } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
 import { Icon, IconName } from '@/components/Icon';
-import { useApp, allFoods } from '@/store/useApp';
+import { useApp, useAllFoods } from '@/store/useApp';
 import { CATEGORY_ICON } from '@/data/foods';
 import type { Food, FoodCategory } from '@/data/types';
 import { searchOFF } from '@/lib/openFoodFacts';
@@ -46,7 +46,7 @@ export default function Foods() {
   const addSearch = useApp((s) => s.addSearch);
   const clearHistory = useApp((s) => s.clearSearchHistory);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const favorites = useApp((s) => s.favorites);
   const recent = useApp((s) => s.recentFoodIds);
   const upsertFood = useApp((s) => s.upsertFood);
@@ -66,17 +66,18 @@ export default function Foods() {
 
   const current = CATS.find((c) => c.key === cat)!;
   const foods = useMemo(() => {
-    let list = allFoods(userFoods);
+    let list = foodsAll;
     if (cat === 'fav') list = list.filter((f) => favorites.includes(f.id));
     else if (cat === 'recent') list = recent.map((id) => list.find((f) => f.id === id)).filter((f): f is Food => !!f);
     else if (cat === 'frequent') list = frequentFoodIds(entries, 30).map((id) => list.find((f) => f.id === id)).filter((f): f is Food => !!f);
     else if (current.cats) list = list.filter((f) => current.cats!.includes(f.category));
-    if (!debounced && (cat === 'all' || cat === 'protein')) {
-      const rank = (f: Food) => { const i = POPULAR.indexOf(f.id); return i === -1 ? 999 : i; };
+    if (!debounced && cat !== 'recent' && cat !== 'frequent' && cat !== 'fav') {
+      // gallery: popular staples first, then products with photos
+      const rank = (f: Food) => { const i = POPULAR.indexOf(f.id); return i === -1 ? (f.imageUrl || FOOD_PHOTO[f.id] ? 500 : 999) : i; };
       list = [...list].sort((a, b) => rank(a) - rank(b));
     }
     return searchLocal(list, debounced);
-  }, [userFoods, favorites, recent, cat, current, debounced, entries]);
+  }, [foodsAll, favorites, recent, cat, current, debounced, entries]);
 
   const searchOnline = async () => {
     abort.current?.abort();
@@ -84,7 +85,10 @@ export default function Foods() {
     abort.current = ctrl;
     setRemoteState('loading');
     try {
-      setRemote(await searchOFF(debounced, 1, ctrl.signal));
+      // de-duplicate against the local catalogue (same id or barcode)
+      const ids = new Set(foodsAll.map((f) => f.id));
+      const codes = new Set(foodsAll.map((f) => f.barcode).filter(Boolean));
+      setRemote((await searchOFF(debounced, 1, ctrl.signal)).filter((f) => !ids.has(f.id) && !(f.barcode && codes.has(f.barcode))));
       setRemoteState('done');
     } catch {
       if (!ctrl.signal.aborted) setRemoteState('error');
@@ -93,7 +97,8 @@ export default function Foods() {
 
   const open = (f: Food) => {
     if (debounced.trim().length >= 2) addSearch(debounced);
-    if (f.id.startsWith('off_')) upsertFood(f);
+    // remote-only results are kept locally so the product page, diary and barcode lookups find them offline
+    if (f.id.startsWith('off_') && !foodsAll.some((x) => x.id === f.id)) upsertFood(f);
     router.push({ pathname: '/food/[id]', params: { id: f.id, meal: params.meal ?? '', date: params.date ?? '' } });
   };
   /** "+" = add the default portion to the meal basket, so several products can be picked in a row. */

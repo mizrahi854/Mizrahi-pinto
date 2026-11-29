@@ -31,7 +31,7 @@ const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, fals
       ],
       sessions: [{ id: 's1', planId: 'push', name: 'Push', date: y, startedAt: 0, endedAt: 3600000, pausedMs: 0, status: 'done', exercises: [] }],
       schedule: { 0: 'rest', 1: 'rest', 2: 'rest', 3: 'rest', 4: 'rest', 5: 'rest', 6: 'rest' },
-      challenges: [{ id: 'c1', name: 'ימים לניצחון על אליאן', startDate: y, endDate: t.replace(/-\d\d$/, '-28'), partner: 'אליאן', partnerStatus: 'invited', tasks: [{ id: 't1', title: 'להשלים את האימון המתוכנן' }], log: {}, restDays: [], notes: {} }],
+      challenges: [{ id: 'c1', name: 'ימים לניצחון על אליאן', startDate: y, endDate: (() => { const d = new Date(Date.now() + 30 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(), partner: 'אליאן', partnerStatus: 'invited', tasks: [{ id: 't1', title: 'להשלים את האימון המתוכנן' }], log: {}, restDays: [], notes: {} }],
       measurements: [], water: {}, reminders: [], customMeals: [], foods: [], favorites: [], recentFoodIds: [], savedMeals: [], mealPlan: {}, shopping: [],
     } }));
   }, { t: today, y: yest });

@@ -5,7 +5,7 @@ import { LightScreen, LCard, LPrimary, ls } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { Note } from '@/components/forms';
-import { useApp, allFoods } from '@/store/useApp';
+import { useApp, useAllFoods } from '@/store/useApp';
 import { useMeals, useLogTarget, useDay } from '@/store/selectors';
 import { parseMealText, ParsedItem } from '@/lib/describe';
 import { computeFoodEntry } from '@/lib/engine';
@@ -20,7 +20,7 @@ import { haptic } from '@/lib/haptics';
  * Local matching against the food database (not AI). Unmatched items are never guessed.
  */
 export default function Describe() {
-  const userFoods = useApp((s) => s.foods);
+  const foodsAll = useAllFoods();
   const draft = useApp((s) => (s.drafts.describe as string | undefined) ?? '');
   const setDraft = useApp((s) => s.setDraft);
   const clearDraft = useApp((s) => s.clearDraft);
@@ -30,7 +30,7 @@ export default function Describe() {
   const meals = useMeals();
   const [text, setText] = useState(draft);
   const [items, setItems] = useState<ParsedItem[] | null>(null);
-  const foods = useMemo(() => allFoods(userFoods), [userFoods]);
+  const foods = foodsAll;
   const mealLabel = meals.find((m) => m.key === target.meal)?.label ?? '';
 
   const analyze = () => {
