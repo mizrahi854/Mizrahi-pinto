@@ -38,6 +38,9 @@ const fuzzyTokenMatch = (q: string, word: string) => {
   return editDistance(q, word, allowed) <= allowed || editDistance(q, word.slice(0, q.length), allowed) <= allowed;
 };
 
+/** processing words that change the food – ranked down unless the query asks for them */
+const PROCESSED = /(מיובש|אבקה|אבקת|מיץ|רסק|תרכיז|קפוא|משומר|מסוכר|מטוגנ|תינוק|הודו|אווז|ברווז|שליו)/;
+
 type Idx = { name: string; en: string; brand: string; extra: string[]; words: string[] };
 const cache = new WeakMap<Food, Idx>();
 function indexOf(f: Food): Idx {
@@ -73,7 +76,9 @@ export function searchLocal(foods: Food[], q: string, limit = 200) {
     else fuzzy.push(f);
     if (score) {
       if (f.per100?.kcal != null) score += 3; // prefer items that have values
-      if (f.imageUrl) score += 1.5; // then items with a real product photo
+      if (f.imageUrl || f.thumbUrl) score += 1.5; // then items with a real product photo
+      if (/^f\d/.test(f.id)) score += 8; // the plain everyday version ("ביצה", "טונה במים") before variants
+      else if (f.id.startsWith('tz_') && PROCESSED.test(name) && !PROCESSED.test(n)) score -= 8; // dried/powder/juice only when asked
       score -= Math.min(10, name.length / 12); // shorter, more generic names first
       scored.push({ f, score });
     }

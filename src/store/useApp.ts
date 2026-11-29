@@ -582,7 +582,7 @@ export const allFoods = (userFoods: Food[]) => {
     const userCodes = new Set(userFoods.map((f) => f.barcode).filter(Boolean));
     const userIds = new Set(userFoods.map((f) => f.id));
     offById = new Map(c.off.map((f) => [f.id, f]));
-    lastAll = [...userFoods, ...BUILTIN, ...c.off.filter((f) => !userIds.has(f.id) && !(f.barcode && userCodes.has(f.barcode)))];
+    lastAll = [...userFoods, ...BUILTIN, ...c.shown.filter((f) => !userIds.has(f.id) && !(f.barcode && userCodes.has(f.barcode)))];
   }
   return lastAll;
 };

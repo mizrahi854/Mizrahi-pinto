@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Food, FoodCategory } from '../data/types';
 import { loadOffRaw } from './offDataset';
 import { assetUrl } from './assetUrl';
+import { curate } from './curate';
 import BRAND from '../data/brandImages.json';
 
 /** manufacturer packshots (with the company's permission, demo) – take priority over community photos */
@@ -49,8 +50,8 @@ export function offRowsToFoods(raw: Raw): Food[] {
   });
 }
 
-type CatalogState = { off: Food[]; status: 'idle' | 'loading' | 'ready' | 'error'; version: number };
-export const useCatalog = create<CatalogState>(() => ({ off: [], status: 'idle', version: 0 }));
+type CatalogState = { off: Food[]; /** curated subset for browsing and search */ shown: Food[]; status: 'idle' | 'loading' | 'ready' | 'error'; version: number };
+export const useCatalog = create<CatalogState>(() => ({ off: [], shown: [], status: 'idle', version: 0 }));
 
 /** Load the lazy datasets once (idempotent). */
 export async function loadCatalog() {
@@ -59,8 +60,12 @@ export async function loadCatalog() {
   useCatalog.setState({ status: 'loading' });
   try {
     const raw = (await loadOffRaw()) as Raw;
-    useCatalog.setState({ off: offRowsToFoods(raw), status: 'ready', version: st.version + 1 });
+    const off = offRowsToFoods(raw);
+    useCatalog.setState({ off, shown: curate(off), status: 'ready', version: st.version + 1 });
   } catch {
     useCatalog.setState({ status: 'error' });
   }
 }
+
+/** Barcode lookup over the full catalogue (including products hidden from browsing). */
+export const findOffByBarcode = (code: string) => useCatalog.getState().off.find((f) => f.barcode === code);

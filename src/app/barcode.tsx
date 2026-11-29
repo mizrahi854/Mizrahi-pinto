@@ -1,3 +1,4 @@
+import { findOffByBarcode } from '@/lib/catalog';
 import React, { useRef, useState } from 'react';
 import { View, StyleSheet, Platform, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
@@ -24,7 +25,7 @@ export default function Barcode() {
     setBusy(true);
     setNotFound(null);
     try {
-      const local = foodsAll.find((f) => f.barcode === c);
+      const local = foodsAll.find((f) => f.barcode === c) ?? findOffByBarcode(c);
       const food = local ?? (await lookupBarcode(c));
       if (!food) {
         setNotFound(c);
