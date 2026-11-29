@@ -27,6 +27,10 @@ export type Food = {
   verified: boolean;
   barcode?: string;
   imageUrl?: string;
+  /** optimised local WebP thumbnail (web) */
+  thumbUrl?: string;
+  /** image attribution: author · licence · source page */
+  imageCredit?: { author: string; license: string; page: string };
   state?: 'raw' | 'cooked' | 'prepared';
   isPrivate?: boolean;
   /** total package size in the food's basis unit (g/ml), when known */

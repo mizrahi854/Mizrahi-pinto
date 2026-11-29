@@ -1,19 +1,20 @@
 import { create } from 'zustand';
 import type { Food, FoodCategory } from '../data/types';
 import { loadOffRaw } from './offDataset';
+import { assetUrl } from './assetUrl';
 
 /**
  * Food catalogue loader. Sources are kept separate (different licences):
  *  - Tzameret (Ministry of Health, open licence) – bundled, always available
  *  - Open Food Facts Israel (ODbL / images CC BY-SA) – lazy dataset, cached for offline use
  */
-type Row = [string, string, string | null, string | null, FoodCategory, 'g' | 'ml', (number | null)[], (number | string | null)[], string, string[]];
+type Row = [string, string, string | null, string | null, FoodCategory, 'g' | 'ml', (number | null)[], (number | string | null)[], string, string[], number?];
 type Raw = { v: number; source: string; img: string; items: Row[] };
 
 export const OFF_SOURCE = 'Open Food Facts – נתוני תווית שהוזנו על ידי הקהילה (ODbL, תמונות CC BY-SA)';
 
 export function offRowsToFoods(raw: Raw): Food[] {
-  return raw.items.map(([code, name, en, brand, category, basis, n, s, img, allergens]) => {
+  return raw.items.map(([code, name, en, brand, category, basis, n, s, img, allergens, thumb]) => {
     const [sq, sl, pq] = s as [number | null, string | null, number | null];
     return {
       id: `off_${code}`,
@@ -27,6 +28,8 @@ export function offRowsToFoods(raw: Raw): Food[] {
       packageSize: pq ?? undefined,
       barcode: code,
       imageUrl: img ? raw.img + img : undefined,
+      thumbUrl: thumb ? assetUrl(`img/p/${code}.webp`) : undefined,
+      imageCredit: img ? { author: 'Open Food Facts contributors', license: 'CC BY-SA 3.0', page: `https://world.openfoodfacts.org/product/${code}` } : undefined,
       allergens,
       source: OFF_SOURCE,
       verified: false,

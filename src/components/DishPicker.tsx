@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { ProductImage } from '@/components/ProductImage';
 import { Icon } from './Icon';
 import { LInput } from './forms';
 import { useApp, useAllFoods } from '@/store/useApp';
@@ -38,11 +39,12 @@ export function DishPicker({ onPick, suggestions = [], placeholder = 'חיפוש
       <LInput value={q} onChangeText={setQ} placeholder={placeholder} accessibilityLabel={placeholder} returnKeyType="search" />
       {results.map((f) => (
         <Pressable key={f.id} onPress={() => pick(f.id)} accessibilityRole="button" accessibilityLabel={`הוספת ${f.name}`} style={styles.res}>
-          <Icon name="plus" size={18} color={light.accentText} />
+          <ProductImage food={f} size="thumb" style={{ width: 44, height: 44, borderRadius: 12 }} />
           <View style={{ flex: 1 }}>
             <Text style={styles.resName} numberOfLines={1}>{f.name}</Text>
             {f.per100?.kcal != null && <Text style={styles.resSub}>{f.per100.kcal} קק״ל ל-100 ג׳{f.verified ? ' · מאגר צמרת' : ''}</Text>}
           </View>
+          <Icon name="plus" size={18} color={light.accentText} />
         </Pressable>
       ))}
     </View>
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
   sug: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: light.cardSoft, justifyContent: 'center' },
   sugOn: { backgroundColor: light.accentText },
   sugText: { fontFamily: fonts.medium, fontSize: 14, color: light.text },
-  res: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: light.cardSoft },
+  res: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: light.cardSoft },
   resName: { fontFamily: fonts.medium, fontSize: 15, color: light.text },
   resSub: { fontFamily: fonts.regular, fontSize: 12.5, color: light.text2 },
 });

@@ -9,6 +9,7 @@ import { STARTER_FOODS } from '@/data/foods';
 import { useCatalog } from '@/lib/catalog';
 import { useMemo } from 'react';
 import { TZAMERET_FOODS } from '@/data/tzameret';
+import { withGenericImage } from '@/lib/genericImages';
 import { dateKey, nowTime, uid, weekOf, addDays } from '@/lib/dates';
 import { defaultProfile, defaultSettings, defaultShabbat, SHABBAT_MEALS, migrateState, type AppSettings } from './defaults';
 export { defaultProfile, defaultSettings, defaultShabbat, SHABBAT_MEALS, tracksCalories, migrateState, type AppSettings } from './defaults';
@@ -51,6 +52,9 @@ type State = {
   /** where "add food" flows should log to (set by the add-meal panel / diary); expires after 30 min */
   logCtx: { date: string; meal: MealKey; at: number } | null;
   mealMeta: Record<string, { photo?: string; title?: string }>; // `${date}|${meal}` → photo / custom name
+  /** manual image replacement per food (user's own photo / licensed company image) */
+  imageOverrides: Record<string, string>;
+  setImageOverride: (foodId: string, uri: string | null) => void;
   setLogCtx: (date: string, meal: MealKey) => void;
   setMealMeta: (date: string, meal: MealKey, patch: { photo?: string; title?: string }) => void;
   removeMeal: (date: string, meal: MealKey) => FoodEntry[];
@@ -179,6 +183,7 @@ const initialData = {
   dishes: [] as RestaurantDish[],
   drafts: {} as Record<string, unknown>,
   logCtx: null as State['logCtx'],
+  imageOverrides: {} as Record<string, string>,
   mealMeta: {} as State['mealMeta'],
   shopping: [],
   water: {},
@@ -288,7 +293,7 @@ export const useApp = create<State>()(
         if (dup) return dup;
         const entry: FoodEntry = {
           id: uid(), createdAt: Date.now(), time: nowTime(), date, meal, foodId: food.id, name: food.name, amount, unitLabel,
-          grams: base, nutrients: nutrientsFor(food, base), photoUri: food.imageUrl,
+          grams: base, nutrients: nutrientsFor(food, base), photoUri: food.thumbUrl ?? food.imageUrl,
         };
         set((s) => ({ entries: [...s.entries, entry], recentFoodIds: [food.id, ...s.recentFoodIds.filter((x) => x !== food.id)].slice(0, 20) }));
         return entry;
@@ -411,6 +416,7 @@ export const useApp = create<State>()(
         const r = d.restaurantId ? get().restaurants.find((x) => x.id === d.restaurantId) : undefined;
         return get().addEntry({ date, meal, time, name: d.name, amount: 1, unitLabel: 'מנה', grams: null, nutrients: d.nutrients, photoUri: d.photoUri, note: [r?.name ?? 'מסעדה', d.estimated ? 'הערכה' : 'נתון רשמי'].join(' · ') });
       },
+      setImageOverride: (foodId, uri) => set((s) => { const o = { ...s.imageOverrides }; if (uri) o[foodId] = uri; else delete o[foodId]; return { imageOverrides: o }; }),
       setLogCtx: (date, meal) => set({ logCtx: { date, meal, at: Date.now() } }),
       setMealMeta: (date, meal, patch) => set((s) => ({ mealMeta: { ...s.mealMeta, [`${date}|${meal}`]: { ...s.mealMeta[`${date}|${meal}`], ...patch } } })),
       removeMeal: (date, meal) => {
@@ -558,7 +564,7 @@ export const useApp = create<State>()(
   ),
 );
 
-const BUILTIN = [...STARTER_FOODS, ...TZAMERET_FOODS];
+const BUILTIN = [...STARTER_FOODS, ...TZAMERET_FOODS].map(withGenericImage);
 const BUILTIN_BY_ID = new Map(BUILTIN.map((f) => [f.id, f]));
 let lastUser: Food[] | null = null;
 let lastVer = -1;

@@ -155,5 +155,11 @@ if len(sys.argv) > 4:
             r[8] = img[len(IMG):]
             stats['img_from_api'] += 1
     stats['with_image'] = sum(1 for r in rows if r[8])
+# local optimised WebP thumbnail present? (built by scripts/data/off_thumbs.py)
+if len(sys.argv) > 5:
+    import os
+    for r in rows:
+        r.append(1 if r[8] and os.path.exists(os.path.join(sys.argv[5], r[0] + '.webp')) else 0)
+    stats['with_thumb'] = sum(1 for r in rows if r[-1])
 json.dump({'v': 1, 'source': 'Open Food Facts (ODbL 1.0; images CC BY-SA 3.0)', 'img': IMG, 'items': rows}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(dict(stats), collections.Counter(r[4] for r in rows).most_common())

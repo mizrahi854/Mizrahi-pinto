@@ -6,6 +6,7 @@ import { Icon } from './Icon';
 import { CATEGORY_ICON } from '@/data/foods';
 import { FOOD_PHOTO } from '@/data/media';
 import type { Food, FoodCategory } from '@/data/types';
+import { useApp } from '@/store/useApp';
 import { light, fonts } from '@/theme/tokens';
 
 type Size = 'thumb' | 'card' | 'hero';
@@ -25,17 +26,20 @@ const TINT: Partial<Record<FoodCategory, [string, string]>> = {
  * Real product photo (Open Food Facts, CC BY-SA) presented like a studio packshot: white card, centred, even
  * padding, soft shadow. Falls back to a calm category tile when there is no photo or it fails to load.
  */
-export function ProductImage({ food, size = 'card', style }: { food: Pick<Food, 'id' | 'name' | 'imageUrl' | 'category' | 'brand'>; size?: Size; style?: StyleProp<ViewStyle> }) {
+export function ProductImage({ food, size = 'card', style }: { food: Pick<Food, 'id' | 'name' | 'imageUrl' | 'thumbUrl' | 'category' | 'brand'>; size?: Size; style?: StyleProp<ViewStyle> }) {
   const [failed, setFailed] = useState(false);
-  const own = FOOD_PHOTO[food.id];
+  const override = useApp((s) => s.imageOverrides[food.id]);
+  const own = override ? { uri: override } : FOOD_PHOTO[food.id];
   const pad = size === 'hero' ? 18 : size === 'card' ? 12 : 6;
   const box = [st.box, size === 'hero' ? st.hero : size === 'card' ? st.card : st.thumb, style];
 
   if (own) {
     return <View style={box}><Image source={own} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={food.name} transition={150} /></View>;
   }
-  if (food.imageUrl && !failed) {
-    const uri = food.imageUrl.includes('openfoodfacts') ? offImageAt(food.imageUrl, size === 'hero' ? 400 : 200) : food.imageUrl;
+  if ((food.imageUrl || food.thumbUrl) && !failed) {
+    // lists use the optimised local WebP thumbnail; the product page uses the full-size original
+    const remote = food.imageUrl ? (food.imageUrl.includes('openfoodfacts') ? offImageAt(food.imageUrl, size === 'hero' ? 400 : 200) : food.imageUrl) : undefined;
+    const uri = (size === 'hero' ? remote ?? food.thumbUrl : food.thumbUrl ?? remote)!;
     return (
       <View style={[box, st.white]}>
         <Image
@@ -45,6 +49,7 @@ export function ProductImage({ food, size = 'card', style }: { food: Pick<Food, 
           transition={180}
           cachePolicy="disk"
           recyclingKey={food.id}
+          placeholder={size === 'hero' && food.thumbUrl ? { uri: food.thumbUrl } : undefined}
           priority={size === 'hero' ? 'high' : 'low'}
           onError={() => setFailed(true)}
           accessibilityLabel={`תמונת האריזה: ${food.name}`}

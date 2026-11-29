@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { LightScreen, LCard, LPrimary, ls } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
+import { ProductImage } from '@/components/ProductImage';
 import { Icon } from '@/components/Icon';
 import { Chips, LInput, DatePick, Group, Note } from '@/components/forms';
 import { useApp, useAllFoods, tracksCalories } from '@/store/useApp';
@@ -77,7 +78,7 @@ export default function PlanMeal() {
         <LInput value={q} onChangeText={setQ} placeholder="הוספת מאכל מהמאגר (לא חובה)" accessibilityLabel="חיפוש מאכל לתכנון" />
         {results.map((f) => (
           <Pressable key={f.id} onPress={() => addFood(f.id)} accessibilityRole="button" accessibilityLabel={`הוספת ${f.name}`} style={styles.result}>
-            <Icon name="plus" size={18} color={light.accentText} /><Text style={[ls.body, { flex: 1 }]} numberOfLines={1}>{f.name}</Text>
+            <ProductImage food={f} size="thumb" style={{ width: 40, height: 40, borderRadius: 12 }} /><Text style={[ls.body, { flex: 1 }]} numberOfLines={1}>{f.name}</Text><Icon name="plus" size={18} color={light.accentText} />
           </Pressable>
         ))}
         {saved.length > 0 && (
@@ -110,7 +111,7 @@ export default function PlanMeal() {
 const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: light.card, borderRadius: radius.md, paddingStart: 14, paddingVertical: 4 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: light.cardSoft },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: light.cardSoft },
   btn: { minHeight: 50, borderRadius: radius.pill, borderWidth: 1.5, borderColor: light.border, backgroundColor: light.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   btnText: { fontFamily: fonts.semibold, fontSize: 15, color: light.text },
 });

@@ -48,7 +48,7 @@ export default function Describe() {
       if (it.food) {
         const unit = it.food.portions.find((p) => p.label === it.unitLabel) ?? { label: it.unitLabel, grams: null };
         const c = computeFoodEntry(it.food, it.amount, unit);
-        addEntry({ date: target.date, meal: target.meal, foodId: it.food.id, name: it.food.name, amount: it.amount, unitLabel: it.unitLabel, grams: c.grams, nutrients: c.nutrients, photoUri: it.food.imageUrl });
+        addEntry({ date: target.date, meal: target.meal, foodId: it.food.id, name: it.food.name, amount: it.amount, unitLabel: it.unitLabel, grams: c.grams, nutrients: c.nutrients, photoUri: it.food.thumbUrl ?? it.food.imageUrl });
       } else {
         addEntry({ date: target.date, meal: target.meal, name: it.text, amount: 1, unitLabel: 'מנה', grams: null, nutrients: { kcal: null, protein: null, carbs: null, fat: null }, note: 'ללא ערכים – הוזן כטקסט' });
       }

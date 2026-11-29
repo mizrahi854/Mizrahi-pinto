@@ -19,6 +19,7 @@ import { dateKey, prettyDate } from '@/lib/dates';
 import { defaultMeal } from '@/lib/search';
 import { light, fonts, radius, space, colors } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { pickProductImage } from '@/lib/pickImage';
 
 /** 19 Product details + quantity picker */
 export default function FoodDetail() {
@@ -31,6 +32,8 @@ export default function FoodDetail() {
   const basketAdd = useApp((s) => s.basketAdd);
   const basketCount = useApp((s) => s.basket.length);
   const report = useApp((s) => s.reportFood);
+  const override = useApp((s) => (id ? s.imageOverrides[id] : undefined));
+  const setOverride = useApp((s) => s.setImageOverride);
   const adult = useApp((s) => isAdult(s.profile.age));
   const meals = useMeals();
   const units = useMemo(() => (food ? unitsFor(food) : []), [food]);
@@ -73,7 +76,7 @@ export default function FoodDetail() {
     busy.current = true;
     setTimeout(() => { busy.current = false; }, 700);
     if (keepGoing) {
-      basketAdd({ foodId: food.id, name: food.name, brand: food.brand, amount, unitLabel: unit.label, unitGrams: unit.grams, grams: calc.grams, nutrients: n, imageUrl: food.imageUrl });
+      basketAdd({ foodId: food.id, name: food.name, brand: food.brand, amount, unitLabel: unit.label, unitGrams: unit.grams, grams: calc.grams, nutrients: n, imageUrl: food.thumbUrl ?? food.imageUrl });
       haptic.success();
       toast(`${food.name} נוסף לסל הארוחה (${basketCount + 1})`);
       goBack();
@@ -94,7 +97,17 @@ export default function FoodDetail() {
       hero={
         <View style={styles.heroImgWrap}>
           <ProductImage food={food} size="hero" />
-          {!photo && food.imageUrl?.includes('openfoodfacts') && <Text style={styles.imgCredit}>תמונה: Open Food Facts · CC BY-SA 3.0</Text>}
+          {!override && !photo && food.imageCredit ? <Text style={styles.imgCredit} numberOfLines={1}>תמונה: {food.imageCredit.author} · {food.imageCredit.license}</Text> : null}
+          <View style={styles.imgActions}>
+            <Tap onPress={async () => { const u = await pickProductImage(); if (u) { setOverride(food.id, u); haptic.success(); toast('התמונה הוחלפה'); } }} label="החלפת תמונה">
+              <View style={styles.imgAction}><Icon name="camera" size={13} color="rgba(245,245,245,0.85)" /><Text style={styles.imgActionText}>החלפת תמונה</Text></View>
+            </Tap>
+            {override ? (
+              <Tap onPress={() => { setOverride(food.id, null); haptic.select(); toast('חזרה לתמונה המקורית'); }} label="חזרה לתמונה המקורית">
+                <View style={styles.imgAction}><Text style={styles.imgActionText}>חזרה למקור</Text></View>
+              </Tap>
+            ) : null}
+          </View>
         </View>
       }
       footer={
@@ -211,6 +224,9 @@ export default function FoodDetail() {
 const styles = StyleSheet.create({
   imgCredit: { fontFamily: fonts.regular, fontSize: 11, color: 'rgba(245,245,245,0.75)', textAlign: 'center', marginTop: 4 },
   heroImgWrap: { alignItems: 'center' },
+  imgActions: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  imgAction: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, minHeight: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.10)' },
+  imgActionText: { fontFamily: fonts.medium, fontSize: 12, color: 'rgba(245,245,245,0.85)' },
   heroImg: { width: 190, height: 160, borderRadius: 28 },
   heroPh: { backgroundColor: 'rgba(245,121,37,0.18)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -1,3 +1,4 @@
+import GENERIC from '@/data/genericImages.json';
 import React, { useState } from 'react';
 import { Screen, Section, Card, T, Field, Button, Chip, Row, toast } from '@/components/ui';
 import { useApp } from '@/store/useApp';
@@ -53,6 +54,10 @@ export default function Help() {
           <T.Muted>איורי קבוצות שרירים: Everkinetic (CC BY-SA 3.0). תמונות מזון: Wikimedia Commons. כל התמונות ברישיון חופשי לשימוש מסחרי.</T.Muted>
           {(credits.credits as { file: string; title: string; author: string; license: string; source: string }[]).map((c) => (
             <T.Caption key={c.file}>{c.title.replace('File:', '')} · {c.author || 'לא צוין'} · {c.license}</T.Caption>
+          ))}
+          <T.Muted>תמונות אריזה של מוצרים: Open Food Facts contributors (CC BY-SA 3.0), מוצגות כממוזערות WebP. תמונות מאכלים כלליים ({Object.keys(GENERIC).length}): Wikimedia Commons, לפי הרישיון של כל קובץ:</T.Muted>
+          {Object.entries(GENERIC as Record<string, { title: string; author: string; license: string }>).map(([k, c]) => (
+            <T.Caption key={k}>{c.title.replace('File:', '')} · {c.author || 'לא צוין'} · {c.license}</T.Caption>
           ))}
         </Card>
       </Section>
