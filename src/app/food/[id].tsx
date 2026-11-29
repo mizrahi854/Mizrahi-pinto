@@ -8,6 +8,7 @@ import { Tap, Sheet, Field, Button, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { RulerPicker } from '@/components/RulerPicker';
 import { useLogTarget } from '@/store/selectors';
+import { ProductImage } from '@/components/ProductImage';
 import { useApp, findFood } from '@/store/useApp';
 import { useMeals } from '@/store/selectors';
 import { CATEGORY_ICON, CATEGORY_LABELS } from '@/data/foods';
@@ -89,12 +90,10 @@ export default function FoodDetail() {
       title={food.name}
       subtitle={food.brand ?? CATEGORY_LABELS[food.category]}
       right={<LIconButton icon={fav ? 'starFill' : 'star'} label={fav ? 'הסרה ממועדפים' : 'הוספה למועדפים'} onPress={() => { toggleFav(food.id); haptic.select(); }} active={fav} />}
-      heroHeight={170}
+      heroHeight={226}
       hero={
         <View style={styles.heroImgWrap}>
-          {photo ? <Image source={photo} style={styles.heroImg} contentFit="cover" accessibilityLabel={food.name} transition={150} />
-            : food.imageUrl ? <Image source={{ uri: food.imageUrl }} style={[styles.heroImg, { backgroundColor: '#fff' }]} contentFit="contain" accessibilityLabel={`אריזה: ${food.name}`} transition={150} cachePolicy="disk" />
-            : <View style={[styles.heroImg, styles.heroPh]}><Icon name={CATEGORY_ICON[food.category]} size={58} /></View>}
+          <ProductImage food={food} size="hero" />
           {!photo && food.imageUrl?.includes('openfoodfacts') && <Text style={styles.imgCredit}>תמונה: Open Food Facts · CC BY-SA 3.0</Text>}
         </View>
       }

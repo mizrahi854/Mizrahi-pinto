@@ -103,6 +103,7 @@ if True:
         prot, carb, fat, fib = (num(m.get(k)) for k in ('proteins_100g', 'carbohydrates_100g', 'fat_100g', 'fiber_100g'))
         # sanity limits per 100 g – an impossible value is dropped (kept unknown), never "fixed"
         if kcal is not None and kcal > 920: kcal = None
+        if kcal is not None: kcal = int(round(kcal))
         prot, carb, fat, fib = [v if v is not None and v <= 100 else None for v in (prot, carb, fat, fib)]
         if all(v is not None for v in (prot, carb, fat)) and prot + carb + fat > 105:
             prot = carb = fat = None

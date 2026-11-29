@@ -10,6 +10,7 @@ import { CATEGORY_ICON } from '@/data/foods';
 import type { Food, FoodCategory } from '@/data/types';
 import { searchOFF } from '@/lib/openFoodFacts';
 import { FOOD_PHOTO } from '@/data/media';
+import { ProductImage } from '@/components/ProductImage';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
 
@@ -220,7 +221,7 @@ function FoodRow({ f, onOpen, onAdd }: { f: Food; onOpen: () => void; onAdd: () 
     <View style={styles.row}>
       <Tap onPress={onOpen} label={f.name} style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          {photo ? <Image source={photo} style={styles.rowImg} contentFit="cover" /> : f.imageUrl ? <Image source={{ uri: f.imageUrl }} style={[styles.rowImg, { backgroundColor: '#fff' }]} contentFit="contain" cachePolicy="disk" /> : <View style={[styles.rowImg, styles.ph]}><Icon name={CATEGORY_ICON[f.category]} size={24} color={light.accent} /></View>}
+          <ProductImage food={f} size="thumb" />
           <View style={{ flex: 1 }}>
             <Text style={styles.name} numberOfLines={1}>{f.name}</Text>
             <Text style={styles.sub} numberOfLines={1}>{[f.brand, portion ? portionText(portion, f.basis === 'ml' ? 'מ״ל' : 'ג׳') : null].filter(Boolean).join(' · ') || ' '}</Text>
@@ -252,11 +253,7 @@ function FoodCard({ f, onOpen, onAdd }: { f: Food; onOpen: () => void; onAdd: ()
     <View style={{ flex: 1 }}>
       <Tap onPress={onOpen} label={`${f.name}. ${line} ל-100 ${unit}`}>
         <View style={styles.card}>
-          <View style={styles.imgWrap}>
-            {photo ? <Image source={photo} style={styles.img} contentFit="cover" accessibilityLabel={f.name} />
-              : f.imageUrl ? <Image source={{ uri: f.imageUrl }} style={styles.img} contentFit="contain" accessibilityLabel={`אריזה: ${f.name}`} />
-              : <View style={styles.ph}><Icon name={CATEGORY_ICON[f.category]} size={40} color={light.accent} /></View>}
-          </View>
+          <View style={{ marginBottom: 8 }}><ProductImage food={f} size="card" /></View>
           <Text style={styles.name} numberOfLines={2}>{f.name}</Text>
           {(f.brand || f.portions[0]) ? <Text style={styles.sub} numberOfLines={1}>{[f.brand, f.portions[0] ? portionText(f.portions[0], unit) : null].filter(Boolean).join(' · ')}</Text> : null}
           <Text style={styles.sub} numberOfLines={1}>{line}{!f.verified && f.per100 ? ' · לא מאומת' : ''}</Text>
@@ -285,7 +282,7 @@ const styles = StyleSheet.create({
   ph: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: fonts.bold, fontSize: 16, color: light.text },
   sub: { fontFamily: fonts.regular, fontSize: 12.5, color: light.text2 },
-  addBtn: { position: 'absolute', left: 10, bottom: 12 },
+  addBtn: { position: 'absolute', top: 16, left: 16 },
   add: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: light.accent, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   histChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: light.card, borderWidth: 1, borderColor: light.border, justifyContent: 'center' },

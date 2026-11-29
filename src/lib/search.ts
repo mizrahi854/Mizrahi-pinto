@@ -73,6 +73,7 @@ export function searchLocal(foods: Food[], q: string, limit = 200) {
     else fuzzy.push(f);
     if (score) {
       if (f.per100?.kcal != null) score += 3; // prefer items that have values
+      if (f.imageUrl) score += 1.5; // then items with a real product photo
       score -= Math.min(10, name.length / 12); // shorter, more generic names first
       scored.push({ f, score });
     }

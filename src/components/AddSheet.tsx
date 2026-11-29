@@ -8,6 +8,7 @@ import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-re
 import { Icon, IconName } from './Icon';
 import { Tap, toast, useDragToClose } from './ui';
 import { MAX_W } from './Brand';
+import { ProductImage } from './ProductImage';
 import { useApp, findFood, tracksCalories } from '@/store/useApp';
 import { useMeals, useLogTarget } from '@/store/selectors';
 import { prettyDate, addDays, nowTime } from '@/lib/dates';
@@ -141,6 +142,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
                 <Tap onPress={() => setView('grid')} label="חזרה לאפשרויות"><View style={st.back}><Icon name="chevron" size={18} color={INK} /><Text style={st.tileTitle}>מזונות אחרונים</Text></View></Tap>
                 {recent.length ? recent.map((f) => (
                   <View key={f.id} style={st.recent}>
+                    <ProductImage food={f} size="thumb" style={{ width: 48, height: 48, borderRadius: 12 }} />
                     <Pressable onPress={() => go({ pathname: '/food/[id]', params: { id: f.id, meal, date } })} accessibilityRole="button" accessibilityLabel={`${f.name}. בחירת כמות`} style={{ flex: 1, minHeight: 50, justifyContent: 'center' }}>
                       <Text style={st.recentName} numberOfLines={1}>{f.name}</Text>
                       <Text style={st.tileSub} numberOfLines={1}>{f.portions[0] ? `${f.portions[0].label} · ${f.portions[0].grams} ג׳` : '100 ג׳'}</Text>
@@ -215,7 +217,7 @@ const st = StyleSheet.create({
   tileTitle: { fontFamily: fonts.bold, fontSize: 15.5, color: INK, textAlign: 'center' },
   tileSub: { fontFamily: fonts.regular, fontSize: 12.5, color: MUTED, textAlign: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 6 },
-  recent: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingStart: 14, paddingEnd: 6, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)' },
+  recent: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingStart: 8, paddingEnd: 6, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)' },
   recentName: { fontFamily: fonts.semibold, fontSize: 15, color: INK },
   plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accentButton, alignItems: 'center', justifyContent: 'center' },
   hr: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(19,20,22,0.15)', marginVertical: 14 },
