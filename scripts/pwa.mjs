@@ -54,23 +54,40 @@ const head = `
 <style>html,body{background:#070403;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}</style>
 `;
 html = html.replace('</head>', `${head}</head>`);
+// first paint (before the JS bundle runs): show the same splash artwork instead of a black screen
+html = html.replace('</head>', `<style>html,body{background:#8A2B03}#root:empty{min-height:100vh;background:#8A2B03 url(${BASE}/splash.jpg) center/cover no-repeat}</style></head>`);
 writeFileSync(`${DIST}/index.html`, html);
-// ---- offline: service worker precaching the whole export (app shell, JS, fonts, images) ----
+// ---- offline: service worker. Precache only the app shell (small, so updates install fast on phones);
+// product images and the food dataset are cached on first use (thousands of files must never block an update).
 const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const files = walk(DIST).map((f) => '/' + relative(DIST, f).split('\\').join('/')).filter((f) => !f.endsWith('.map') && f !== '/404.html' && f !== '/sw.js');
+const files = walk(DIST).map((f) => '/' + relative(DIST, f).split('\\').join('/')).filter((f) => !f.endsWith('.map') && f !== '/404.html' && f !== '/sw.js' && !f.startsWith('/img/') && !f.startsWith('/data/'));
 const version = Date.now().toString(36);
 writeFileSync(`${DIST}/sw.js`, `
 const CACHE = 'mp-${version}';
 const BASE = '${BASE}';
 const PRECACHE = ${JSON.stringify(files)}.map((f) => BASE + f);
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k.startsWith('mp-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// a single failed file must not keep users on an old version: cache what we can, then activate
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'mp-img' && k !== 'mp-assets' && k.startsWith('mp-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).catch(() => caches.match(BASE + '/index.html')));
+    return;
+  }
+  if (url.origin === location.origin && url.pathname.startsWith(BASE + '/data/')) {
+    // food dataset: network first (always the newest), cached copy when offline
+    e.respondWith(caches.open('mp-assets').then((c) => fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => c.match(req))));
+    return;
+  }
+  if (url.origin === location.origin && url.pathname.startsWith(BASE + '/img/')) {
+    // product images: show the cached copy instantly, refresh it in the background
+    e.respondWith(caches.open('mp-assets').then((c) => c.match(req).then((hit) => {
+      const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+      return hit || net;
+    })));
     return;
   }
   if (url.origin === location.origin) {
@@ -83,7 +100,7 @@ self.addEventListener('fetch', (e) => {
   }
 });
 `);
-html = html.replace('</body>', `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('${BASE}/sw.js',{scope:'${BASE}/'}).catch(function(){})})}</script></body>`);
+html = html.replace('</body>', `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('${BASE}/sw.js',{scope:'${BASE}/'}).then(function(r){r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__mpReloaded){window.__mpReloaded=1;location.reload()}})})}</script></body>`);
 writeFileSync(`${DIST}/index.html`, html);
 writeFileSync(`${DIST}/404.html`, html);
 writeFileSync(`${DIST}/.nojekyll`, '');

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useApp } from '@/store/useApp';
 import { Image } from 'expo-image';
 import { LogoMark, useScreenWidth } from '@/components/Brand';
@@ -21,19 +21,19 @@ export default function Splash() {
       if (!session) router.replace('/welcome');
       else if (!onboarded) router.replace('/onboarding');
       else router.replace('/(tabs)');
-    }, 1300);
+    }, 2400); // long enough to actually see the brand frame
     return () => clearTimeout(t);
   }, [hydrated, session, onboarded]);
 
   return (
     <View style={styles.root}>
       <View style={[styles.inner, { width: w }]}>
-        <Image source={require('../../assets/brand/splash-bg.jpg')} style={[StyleSheet.absoluteFill, { height }]} contentFit="cover" accessible={false} />
+        <Image source={require('../../assets/brand/splash-bg.jpg')} style={[StyleSheet.absoluteFill, { height }]} contentFit="cover" priority="high" transition={0} accessible={false} />
         <View style={styles.center} accessible accessibilityLabel="MIZRAHI FITNESS">
-          <Animated.View entering={ZoomIn.duration(650)}>
+          <Animated.View entering={FadeIn.duration(350)}>
             <LogoMark size={128} />
           </Animated.View>
-          <Animated.View entering={FadeIn.delay(380).duration(500)} style={{ alignItems: 'center', marginTop: 16 }}>
+          <Animated.View entering={FadeIn.delay(120).duration(450)} style={{ alignItems: 'center', marginTop: 16 }}>
             <Text style={styles.word}>MIZRAHI</Text>
             <Text style={styles.word}>FITNESS</Text>
           </Animated.View>
