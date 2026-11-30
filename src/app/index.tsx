@@ -3,10 +3,11 @@ import { View, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useApp } from '@/store/useApp';
-import { LogoMark, SplashArt, useScreenWidth } from '@/components/Brand';
+import { Image } from 'expo-image';
+import { LogoMark, useScreenWidth } from '@/components/Brand';
 import { colors, fonts } from '@/theme/tokens';
 
-/** 01 Splash – brand frame: ember field, blurred figure, white mark */
+/** 01 Splash – approved mockup: ember field, athlete striding behind frosted glass, white M mark */
 export default function Splash() {
   const hydrated = useApp((s) => s.hydrated);
   const session = useApp((s) => s.session);
@@ -27,14 +28,14 @@ export default function Splash() {
   return (
     <View style={styles.root}>
       <View style={[styles.inner, { width: w }]}>
-        <SplashArt width={w} height={height} />
-        <View style={styles.center} accessible accessibilityLabel="MIZRAHI PINTO">
+        <Image source={require('../../assets/brand/splash-bg.jpg')} style={[StyleSheet.absoluteFill, { height }]} contentFit="cover" accessible={false} />
+        <View style={styles.center} accessible accessibilityLabel="MIZRAHI FITNESS">
           <Animated.View entering={ZoomIn.duration(650)}>
-            <LogoMark size={120} />
+            <LogoMark size={128} />
           </Animated.View>
-          <Animated.View entering={FadeIn.delay(380).duration(500)} style={{ alignItems: 'center', marginTop: 14 }}>
+          <Animated.View entering={FadeIn.delay(380).duration(500)} style={{ alignItems: 'center', marginTop: 16 }}>
             <Text style={styles.word}>MIZRAHI</Text>
-            <Text style={styles.word}>PINTO</Text>
+            <Text style={styles.word}>FITNESS</Text>
           </Animated.View>
         </View>
       </View>
@@ -46,5 +47,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgDeep, alignItems: 'center' },
   inner: { flex: 1, overflow: 'hidden', backgroundColor: '#8A2B03' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  word: { fontFamily: fonts.bold, fontSize: 34, letterSpacing: 2, color: '#fff', lineHeight: 38 },
+  word: { fontFamily: fonts.bold, fontSize: 36, letterSpacing: 2.5, color: '#fff', lineHeight: 40, textShadowColor: 'rgba(40,10,0,0.35)', textShadowRadius: 12 },
 });

@@ -13,27 +13,29 @@ export function useScreenWidth() {
   return Math.min(width, MAX_W);
 }
 
-/** Geometric brand mark (wedge + two rising bars), drawn as an original vector. */
+/** Brand mark: a rising right triangle cut by two slanted strokes into an "M" (approved mockup), original vector. */
 export function LogoMark({ size = 34, color = colors.text }: { size?: number; color?: string }) {
   const h = (size * 40) / 56;
   return (
-    <Svg width={size} height={h} viewBox="0 0 56 40" accessibilityLabel="MIZRAHI PINTO">
-      {/* single diagonal (y = 40 − 40x/56) cut into a ramp and two rising bars */}
-      <Path fill={color} d="M0 40 L29 19.29 L29 40 Z" />
-      <Path fill={color} d="M33.5 16.07 L42 10 L42 40 L33.5 40 Z" />
-      <Path fill={color} d="M46.5 6.79 L56 0 L56 40 L46.5 40 Z" />
+    <Svg width={size} height={h} viewBox="0 0 56 40" accessibilityLabel="MIZRAHI FITNESS">
+      {/* triangle (0,40)-(56,0)-(56,40) minus two notches parallel to each other, leaving a band along the slope */}
+      <Path
+        fill={color}
+        fillRule="evenodd"
+        d="M0 40 L56 0 L56 40 Z M16 40 L24 40 L31.5 23.5 L25 28.1 Z M32.5 40 L40 40 L46 12.9 L40.2 17.1 Z"
+      />
     </Svg>
   );
 }
 
 export function Logo({ compact }: { compact?: boolean }) {
   return (
-    <View style={styles.logoRow} accessible accessibilityRole="header" accessibilityLabel="MIZRAHI PINTO">
+    <View style={styles.logoRow} accessible accessibilityRole="header" accessibilityLabel="MIZRAHI FITNESS">
       <LogoMark size={compact ? 28 : 34} />
       {!compact && (
         <View>
           <Text style={styles.logoText}>MIZRAHI</Text>
-          <Text style={styles.logoText}>PINTO</Text>
+          <Text style={styles.logoText}>FITNESS</Text>
           <View style={styles.logoUnderline} />
         </View>
       )}

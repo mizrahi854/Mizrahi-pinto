@@ -85,7 +85,7 @@ export default function Alarm() {
           <Badge text={{ granted: 'מאושר', denied: 'נדחה', undetermined: 'טרם אושר', unsupported: 'לא זמין כאן' }[perm]} tone={perm === 'granted' ? 'accent' : 'warn'} />
         </Row>
         {perm === 'undetermined' && <Button title="אישור התראות" variant="soft" onPress={async () => setPerm(await requestPermission())} />}
-        {perm === 'denied' && <T.Muted>ההרשאה נדחתה. ניתן להפעיל בהגדרות האייפון ← MIZRAHI PINTO ← עדכונים.</T.Muted>}
+        {perm === 'denied' && <T.Muted>ההרשאה נדחתה. ניתן להפעיל בהגדרות האייפון ← MIZRAHI FITNESS ← עדכונים.</T.Muted>}
         {!web && <T.Caption>חשוב לדעת: באייפון, אפליקציה רגילה שולחת התראה מקומית ולא שעון מעורר מערכתי. במצב שקט / ריכוז ייתכן שלא יושמע צליל. לשעון מעורר אמין השתמשו גם בשעון של iOS.</T.Caption>}
       </Card>
 

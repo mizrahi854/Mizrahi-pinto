@@ -98,7 +98,7 @@ export default function ChallengeDetail() {
         <Section title={`שותף: ${c.partner}`}>
           <Card style={{ gap: 8 }}>
             <T.Muted>{c.partnerStatus === 'accepted' ? 'השותף אישר השתתפות.' : 'ההזמנה ממתינה להסכמה. סנכרון התקדמות משותף יופעל עם חיבור השרת.'}</T.Muted>
-            <Button title="שליחת הזמנה" icon="download" variant="soft" onPress={() => Share.share({ message: `מזמין אותך לאתגר "${c.name}" ב-MIZRAHI PINTO – ${s.total} ימים של התמדה. ההצטרפות בהסכמה בלבד.` }).catch(() => {})} />
+            <Button title="שליחת הזמנה" icon="download" variant="soft" onPress={() => Share.share({ message: `מזמין אותך לאתגר "${c.name}" ב-MIZRAHI FITNESS – ${s.total} ימים של התמדה. ההצטרפות בהסכמה בלבד.` }).catch(() => {})} />
             <Button title="שיתוף ההישג שלי" icon="trophy" variant="ghost" onPress={() => Share.share({ message: `${c.name}: ${s.activeDays} ימים פעילים, רצף ${s.streak}. 💪` }).catch(() => {})} />
           </Card>
         </Section>

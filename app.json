@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MIZRAHI PINTO",
+    "name": "MIZRAHI FITNESS",
     "slug": "mizrahi-pinto",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -28,7 +28,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "MIZRAHI PINTO",
+      "name": "MIZRAHI FITNESS",
       "shortName": "MIZRAHI",
       "themeColor": "#0B0705",
       "backgroundColor": "#0B0705",

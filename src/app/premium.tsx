@@ -77,7 +77,7 @@ export default function Premium() {
             </View>
             <Animated.View entering={reduce ? undefined : FadeInDown.delay(120).duration(500)} style={styles.heroText}>
               <Icon name="crown" size={42} color={colors.accent} />
-              <Text style={styles.kicker}>MIZRAHI PINTO</Text>
+              <Text style={styles.kicker}>MIZRAHI FITNESS</Text>
               <Text style={styles.title}>Premium</Text>
               <Text style={styles.sub}>הגרסה המלאה לשגרה,{'\n'}למעקב ולהתקדמות רצינית.</Text>
             </Animated.View>

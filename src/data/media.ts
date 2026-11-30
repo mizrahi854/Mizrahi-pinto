@@ -29,7 +29,7 @@ export const FOOD_PHOTO: Record<string, ImageSourcePropType> = {
   f022: require('../../assets/photos/white/protein_shake.jpg'),
 };
 
-/** Default meal images (from the approved MIZRAHI PINTO mockups) – shown until the user adds a photo. */
+/** Default meal images (from the approved MIZRAHI FITNESS mockups) – shown until the user adds a photo. */
 export const MEAL_PHOTO: Record<string, ImageSourcePropType> = {
   breakfast: require('../../assets/brand/meal-breakfast.png'),
   lunch: require('../../assets/brand/meal-lunch.png'),

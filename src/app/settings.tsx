@@ -22,11 +22,11 @@ export default function Settings() {
   const exportData = async () => {
     const { hydrated, ...rest } = useApp.getState() as any;
     const data = Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function'));
-    const json = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'MIZRAHI PINTO', data }, null, 2);
+    const json = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'MIZRAHI FITNESS', data }, null, 2);
     if (Platform.OS === 'web') {
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'mizrahi-pinto-export.json'; a.click();
-    } else await Share.share({ message: json, title: 'mizrahi-pinto-export.json' }).catch(() => {});
+      const a = document.createElement('a'); a.href = url; a.download = 'mizrahi-fitness-export.json'; a.click();
+    } else await Share.share({ message: json, title: 'mizrahi-fitness-export.json' }).catch(() => {});
   };
 
   return (

@@ -81,9 +81,9 @@ export default function Home() {
           {/* ---------- TOP BAR ---------- */}
           <View style={[s.top, { paddingTop: insets.top + 12 }]}>
             <GlassIcon icon="user" label="פרופיל" onPress={() => router.push('/(tabs)/profile')} />
-            <View style={s.logo} accessible accessibilityRole="header" accessibilityLabel="MIZRAHI PINTO">
+            <View style={s.logo} accessible accessibilityRole="header" accessibilityLabel="MIZRAHI FITNESS">
               <LogoMark size={46} />
-              <Text style={s.logoText}>MIZRAHI{'\n'}PINTO</Text>
+              <Text style={s.logoText}>MIZRAHI{'\n'}FITNESS</Text>
             </View>
             <GlassIcon icon="bell" label={`התראות${inbox.length ? `, ${inbox.length} חדשות` : ''}`} dot={inbox.length > 0} onPress={() => router.push('/notifications')} />
           </View>

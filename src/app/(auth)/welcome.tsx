@@ -22,7 +22,7 @@ export default function Welcome() {
             <LogoMark size={64} />
             <View>
               <Text style={styles.word}>MIZRAHI</Text>
-              <Text style={styles.word}>PINTO</Text>
+              <Text style={styles.word}>FITNESS</Text>
             </View>
           </View>
         </Animated.View>

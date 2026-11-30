@@ -1,5 +1,5 @@
 /**
- * MIZRAHI PINTO design tokens.
+ * MIZRAHI FITNESS design tokens.
  * Final palette: orange #F57925, black #131416, graphite #303236, silver #B9BABD, white #F5F5F5.
  * Neutral graphite base (no brown), orange used as light and for primary actions only.
  * No neon halos, no glowing orange frames around every card.

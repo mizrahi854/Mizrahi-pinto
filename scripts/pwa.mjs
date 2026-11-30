@@ -22,7 +22,7 @@ resize(192, 'icon-192.png');
 resize(512, 'icon-512.png');
 
 writeFileSync(`${DIST}/manifest.webmanifest`, JSON.stringify({
-  name: 'MIZRAHI PINTO',
+  name: 'MIZRAHI FITNESS',
   short_name: 'MIZRAHI',
   lang: 'he',
   dir: 'rtl',
@@ -41,7 +41,7 @@ writeFileSync(`${DIST}/manifest.webmanifest`, JSON.stringify({
 let html = readFileSync(`${DIST}/index.html`, 'utf8');
 html = html.replace(/<html[^>]*>/, '<html lang="he" dir="rtl">');
 html = html.replace(/<meta name="viewport"[^>]*>/, '');
-html = html.replace(/<title>[^<]*<\/title>/, '<title>MIZRAHI PINTO</title>');
+html = html.replace(/<title>[^<]*<\/title>/, '<title>MIZRAHI FITNESS</title>');
 const head = `
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0705">
