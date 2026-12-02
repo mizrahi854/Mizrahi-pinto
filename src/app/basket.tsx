@@ -10,7 +10,7 @@ import { useLogTarget } from '@/store/selectors';
 import { useApp, findFood } from '@/store/useApp';
 import { useMeals } from '@/store/selectors';
 import { computeFoodEntry, rescale, totalsOf } from '@/lib/engine';
-import { fmt, isAdult } from '@/lib/nutrition';
+import { fmt, isMinor } from '@/lib/nutrition';
 import { dateKey, addDays, prettyDate } from '@/lib/dates';
 import { defaultMeal } from '@/lib/search';
 import { FOOD_PHOTO } from '@/data/media';
@@ -27,7 +27,7 @@ export default function Basket() {
   const clear = useApp((s) => s.basketClear);
   const logBasket = useApp((s) => s.logBasket);
   const saveAsMeal = useApp((s) => s.saveBasketAsMeal);
-  const adult = useApp((s) => isAdult(s.profile.age));
+  const adult = useApp((s) => !isMinor(s.profile.age));
   const meals = useMeals();
   const target = useLogTarget();
   const [meal, setMeal] = useState(target.meal);

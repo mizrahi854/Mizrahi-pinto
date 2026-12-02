@@ -1,13 +1,13 @@
 import type { Profile, ShabbatPlan, PlannedWorkout, WorkoutTemplate, PlannedMeal, MealKey, ShabbatMealKey } from '../data/types';
 import { RECIPES } from '../data/recipes';
-import { isAdult } from '../lib/nutrition';
+import { isAdult, isMinor } from '../lib/nutrition';
 import { uid } from '../lib/dates';
 
 export const defaultProfile: Profile = {
   name: '', age: null, language: 'he', goals: [], experience: 'beginner', equipment: [], workoutsPerWeek: 3, trainingDays: [0, 2, 4],
   trainingTime: '18:00', foodPrefs: [], allergies: [], limitations: '', heightCm: null, weightKg: null, sex: null, activity: 'moderate',
   planDays: 30, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, waterTargetMl: 3000,
-  trackCalories: false, muscleGroups: [], eatingHabits: [], wakeTime: '06:30', weekendRoutine: [], shabbatMeals: ['fri_dinner', 'sat_lunch'], notifPrefs: ['workout', 'daily'],
+  trackCalories: true, muscleGroups: [], eatingHabits: [], wakeTime: '06:30', weekendRoutine: [], shabbatMeals: ['fri_dinner', 'sat_lunch'], notifPrefs: ['workout', 'daily'],
 };
 
 export const SHABBAT_MEALS: { key: ShabbatMealKey; label: string; day: 5 | 6; meal: MealKey; time: string }[] = [
@@ -22,8 +22,8 @@ export const defaultShabbat: ShabbatPlan = {
   friWorkout: null, satWorkout: null, shopping: [], autoRepeat: false, muteDuringShabbat: true, remindAfterShabbat: true, appliedWeeks: [],
 };
 
-/** Calorie numbers are shown only to adults who chose calorie tracking. Minors never get calorie targets. */
-export const tracksCalories = (p: Pick<Profile, 'age' | 'trackCalories' | 'targetMode'>) => isAdult(p.age) && (p.trackCalories ?? p.targetMode !== 'none');
+/** The app counts calories by default; only users under 18 (or who switched it off) get the meals-only view. */
+export const tracksCalories = (p: Pick<Profile, 'age' | 'trackCalories' | 'targetMode'>) => !isMinor(p.age) && p.trackCalories !== false;
 
 export type AppSettings = { quietStart: string; quietEnd: string; quietEnabled: boolean; maxPerDay: number; units: 'metric'; reduceMotion: boolean; haptics: boolean; muted: boolean };
 export const defaultSettings: AppSettings = { quietStart: '22:00', quietEnd: '07:00', quietEnabled: true, maxPerDay: 6, units: 'metric', reduceMotion: false, haptics: true, muted: false };
@@ -39,7 +39,12 @@ const LEGACY_PLAN_NAMES: Record<string, Pick<PlannedWorkout, 'name' | 'muscles'>
 /** v1 → v2: keep every food entry and challenge; convert finished workout sessions and the weekly
  *  schedule to the simple workout model; convert the recipe meal-plan to planned meals. */
 export function migrateState(st: any, version: number) {
-  if (!st || version >= 2) return st;
+  if (!st) return st;
+  if (version >= 2) {
+    // v3: calories are the default view – turn counting on for everyone who is not a minor
+    if (version < 3 && st.profile && !isMinor(st.profile.age)) st = { ...st, profile: { ...st.profile, trackCalories: true } };
+    return st;
+  }
   const sessions: any[] = Array.isArray(st.sessions) ? st.sessions : [];
   const customPlans: any[] = Array.isArray(st.customPlans) ? st.customPlans : [];
   const named = (id: string) => LEGACY_PLAN_NAMES[id] ?? { name: customPlans.find((p) => p.id === id)?.name ?? 'אימון', muscles: [] };
@@ -60,7 +65,7 @@ export function migrateState(st: any, version: number) {
   const { sessions: _a, customPlans: _b, schedule: _c, activeSessionId: _d, mealPlan: _e, ...rest } = st;
   return {
     ...rest,
-    profile: { ...defaultProfile, ...st.profile, trackCalories: st.profile?.trackCalories ?? (isAdult(st.profile?.age) && st.profile?.targetMode !== 'none') },
+    profile: { ...defaultProfile, ...st.profile, trackCalories: !isMinor(st.profile?.age) },
     settings: { ...defaultSettings, ...st.settings },
     // a "complete the planned workout" task now ticks itself when a workout is completed
     challenges: (st.challenges ?? []).map((c: any) => ({ ...c, tasks: (c.tasks ?? []).map((t: any) => (/אימון/.test(t.title ?? '') && !t.auto ? { ...t, auto: 'workout' } : t)) })),

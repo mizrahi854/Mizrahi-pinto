@@ -276,3 +276,13 @@ test('ready-made programs: workouts on the chosen weekdays, menus built only fro
     assert.equal(meals.length, 28, `${plan.id}: 4 meals × 7 days`);
   }
 });
+
+test('calories are the default view; only a known minor gets the meals-only view', async () => {
+  const { tracksCalories, migrateState } = await import('../store/defaults');
+  assert.equal(tracksCalories({ age: null, trackCalories: undefined, targetMode: 'none' } as any), true, 'unknown age counts calories');
+  assert.equal(tracksCalories({ age: 30, trackCalories: true, targetMode: 'none' } as any), true);
+  assert.equal(tracksCalories({ age: 15, trackCalories: true, targetMode: 'auto' } as any), false, 'never for under 18');
+  const migrated = migrateState({ profile: { age: null, trackCalories: false } }, 2);
+  assert.equal(migrated.profile.trackCalories, true, 'old meals-only default switches to calories');
+  assert.equal(migrateState({ profile: { age: 16, trackCalories: false } }, 2).profile.trackCalories, false);
+});

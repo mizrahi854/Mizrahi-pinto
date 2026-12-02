@@ -584,7 +584,7 @@ export const useApp = create<State>()(
     }),
     {
       name: 'mizrahi-pinto-v1',
-      version: 2,
+      version: 3,
       migrate: (persisted: any, version) => migrateState(persisted, version),
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, logCtx, ...rest }) => rest as any,

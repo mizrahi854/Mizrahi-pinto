@@ -8,7 +8,7 @@ import { useLogTarget } from '@/store/selectors';
 import { useApp, useAllFoods } from '@/store/useApp';
 import { useMeals } from '@/store/selectors';
 import { totalsOf } from '@/lib/engine';
-import { isAdult } from '@/lib/nutrition';
+import { isMinor } from '@/lib/nutrition';
 import { dateKey, prettyDate, addDays } from '@/lib/dates';
 import { defaultMeal } from '@/lib/search';
 import { light, fonts, radius, space } from '@/theme/tokens';
@@ -24,7 +24,7 @@ export default function SavedMeals() {
   const toBasket = useApp((s) => s.basketFromSavedMeal);
   const favorites = useApp((s) => s.favorites);
   const foodsAll = useAllFoods();
-  const adult = useApp((s) => isAdult(s.profile.age));
+  const adult = useApp((s) => !isMinor(s.profile.age));
   const meals = useMeals();
   const target = useLogTarget(params.meal, params.date);
   const [meal, setMeal] = useState(target.meal);

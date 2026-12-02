@@ -6,13 +6,13 @@ import { Icon } from '@/components/Icon';
 import { useApp } from '@/store/useApp';
 import { RECIPES } from '@/data/recipes';
 import { recipeNutrients } from '@/lib/recipes';
-import { isAdult } from '@/lib/nutrition';
+import { isMinor } from '@/lib/nutrition';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 
 /** 32 Meal recommendations & recipes (filtered by allergies, prefs, prep time) */
 export default function Recipes() {
   const profile = useApp((s) => s.profile);
-  const adult = isAdult(profile.age);
+  const adult = !isMinor(profile.age);
   const [meal, setMeal] = useState<'all' | 'breakfast' | 'lunch' | 'dinner' | 'snack'>('all');
   const [quick, setQuick] = useState(false);
   const vegan = profile.foodPrefs.includes('טבעוני');

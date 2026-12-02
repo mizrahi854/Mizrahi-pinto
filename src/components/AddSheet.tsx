@@ -14,7 +14,7 @@ import { prettyDate } from '@/lib/dates';
 import { goBack } from '@/lib/nav';
 import { useReduceTransparency } from '@/lib/a11y';
 import { colors, fonts } from '@/theme/tokens';
-import { isAdult } from '@/lib/nutrition';
+import { isMinor } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
 
 const INK = '#131416';
@@ -33,7 +33,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
   const [meal, setMeal] = useState(target.meal);
   const date = target.date;
   const meals = useMeals();
-  const calories = useApp((s) => isAdult(s.profile.age));
+  const calories = useApp((s) => !isMinor(s.profile.age));
   const setLogCtx = useApp((s) => s.setLogCtx);
   React.useEffect(() => { setLogCtx(date, meal); }, [date, meal, setLogCtx]);
   const close = () => goBack();

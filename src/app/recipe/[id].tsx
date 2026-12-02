@@ -10,7 +10,7 @@ import { useMeals } from '@/store/selectors';
 import { recipeById } from '@/data/recipes';
 import { foodById, recipeNutrients, shoppingItemsFor } from '@/lib/recipes';
 import { dateKey } from '@/lib/dates';
-import { isAdult, fmt } from '@/lib/nutrition';
+import { isMinor, fmt } from '@/lib/nutrition';
 import { colors, fonts, space, type } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
 
@@ -21,7 +21,7 @@ export default function RecipeDetail() {
   const addEntry = useApp((s) => s.addEntry);
   const addShopping = useApp((s) => s.addShopping);
   const plan = useApp((s) => s.upsertPlannedMeal);
-  const adult = useApp((s) => isAdult(s.profile.age));
+  const adult = useApp((s) => !isMinor(s.profile.age));
   const meals = useMeals();
   const [servings, setServings] = useState(1);
   const [meal, setMeal] = useState<string>(r?.meal ?? 'lunch');

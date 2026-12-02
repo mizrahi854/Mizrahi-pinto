@@ -82,6 +82,8 @@ export function defaultMacros(kcal: number, weightKg: number | null) {
 }
 
 export const isAdult = (age: number | null | undefined) => typeof age === 'number' && age >= 18;
+/** only a known age under 18 blocks calorie counting (unknown age = the default calorie view, but never a target) */
+export const isMinor = (age: number | null | undefined) => typeof age === 'number' && age < 18;
 
 export const fmt = (v: number | null | undefined, unit = '') => (v == null ? '—' : `${Math.round(v * 10) / 10}${unit}`);
 

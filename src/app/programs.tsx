@@ -10,7 +10,7 @@ import { programWorkouts, menuMeals, menuDayTotals, menuItem } from '@/lib/progr
 import { MUSCLE_LABELS } from '@/lib/workouts';
 import { addDays, dateKey, weekOf, DAY_LONG } from '@/lib/dates';
 import { light, colors, fonts, radius, space } from '@/theme/tokens';
-import { isAdult } from '@/lib/nutrition';
+import { isMinor } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
 
 const DAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -78,7 +78,7 @@ function ActiveCard({ title, sub, onRemove }: { title: string; sub: string; onRe
 
 function MenuCard({ plan, onPress }: { plan: MenuPlan; onPress: () => void }) {
   const userFoods = useApp((s) => s.foods);
-  const calories = useApp((s) => isAdult(s.profile.age));
+  const calories = useApp((s) => !isMinor(s.profile.age));
   const t = useMemo(() => menuDayTotals(plan, (id) => findFood(id, userFoods)), [plan, userFoods]);
   return (
     <LCard onPress={onPress} label={plan.name}>
@@ -181,7 +181,7 @@ function WorkoutSheet({ program, onClose }: { program: WorkoutProgram | null; on
 function MenuSheet({ plan, onClose }: { plan: MenuPlan | null; onClose: () => void }) {
   const apply = useApp((s) => s.applyProgram);
   const userFoods = useApp((s) => s.foods);
-  const calories = useApp((s) => isAdult(s.profile.age));
+  const calories = useApp((s) => !isMinor(s.profile.age));
   const [start, setStart] = useState(dateKey());
   const [n, setN] = useState(7);
   const [day, setDay] = useState(0);

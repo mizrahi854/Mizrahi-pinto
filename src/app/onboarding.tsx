@@ -18,7 +18,7 @@ import { DotNumber } from '@/components/DotMatrix';
 import { LogoMark, MAX_W } from '@/components/Brand';
 import { colors, space, type, radius, fonts } from '@/theme/tokens';
 import { DAY_SHORT, DAY_LONG, uid } from '@/lib/dates';
-import { ACTIVITY_FACTORS, estimateMaintenance, defaultMacros, isAdult } from '@/lib/nutrition';
+import { ACTIVITY_FACTORS, estimateMaintenance, defaultMacros, isAdult, isMinor } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
 import { buildTemplate, MUSCLE_LABELS } from '@/lib/workouts';
 import { scheduleReminder } from '@/lib/notifications';
@@ -92,7 +92,10 @@ export default function Onboarding() {
 
   const finish = async () => {
     const final: Profile = { ...p, workoutsPerWeek: p.trainingDays.length };
-    if (!adult || !p.trackCalories) Object.assign(final, { trackCalories: false, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null });
+    // calories are counted by default; under 18 never; a calorie target only for a known adult who wants one
+    const noTarget = { targetMode: 'none' as const, calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null };
+    if (isMinor(p.age)) Object.assign(final, { trackCalories: false, ...noTarget });
+    else if (!p.trackCalories || !adult) Object.assign(final, { trackCalories: p.trackCalories !== false, ...noTarget });
     if (!adult) Object.assign(final, { heightCm: null, weightKg: null });
     const template = buildTemplate(final.trainingDays, final.muscleGroups ?? [], final.trainingTime || null);
     // Shabbat plan from the answers
@@ -401,7 +404,7 @@ function Building() {
 
 function Summary({ p }: { p: Profile }) {
   const tmpl = buildTemplate(p.trainingDays, p.muscleGroups ?? [], p.trainingTime || null);
-  const calories = isAdult(p.age) && !!p.trackCalories;
+  const calories = !isMinor(p.age) && !!p.trackCalories;
   const freq: Record<string, string> = { rare: 'כמעט אף פעם', monthly: 'פעם-פעמיים בחודש', weekly: 'פעם בשבוע', often: 'כמה פעמים בשבוע' };
   const rows: [IconName, string, string][] = [
     ['dumbbell', 'אימונים', `${p.trainingDays.length} פעמים בשבוע${p.trainingTime ? ` · ${p.trainingTime}` : ''}`],

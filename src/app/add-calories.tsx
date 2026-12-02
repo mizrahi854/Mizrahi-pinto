@@ -5,7 +5,7 @@ import { Panel } from '@/components/Panel';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { useApp } from '@/store/useApp';
-import { isAdult } from '@/lib/nutrition';
+import { isMinor } from '@/lib/nutrition';
 import { useMeals, useLogTarget } from '@/store/selectors';
 import { validateNutrients } from '@/lib/nutrition';
 import { dateKey, nowTime, addDays, prettyDate } from '@/lib/dates';
@@ -24,7 +24,7 @@ export default function AddCalories() {
   const p = useLocalSearchParams<{ date?: string; meal?: string }>();
   const profile = useApp((s) => s.profile);
   // any adult may log a plain number; under-18 users log a dish name only (no calorie counting)
-  const calories = isAdult(profile.age);
+  const calories = !isMinor(profile.age);
   const addEntry = useApp((s) => s.addEntry);
   const removeEntry = useApp((s) => s.removeEntry);
   const savedDraft = useApp((s) => s.drafts['add-calories'] as Draft | undefined);

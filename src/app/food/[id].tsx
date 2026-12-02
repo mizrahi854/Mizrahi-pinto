@@ -14,7 +14,7 @@ import { useCatalog } from '@/lib/catalog';
 import { useMeals } from '@/store/selectors';
 import { CATEGORY_ICON, CATEGORY_LABELS } from '@/data/foods';
 import { FOOD_PHOTO } from '@/data/media';
-import { fmt, isAdult } from '@/lib/nutrition';
+import { fmt, isMinor } from '@/lib/nutrition';
 import { unitsFor, computeFoodEntry } from '@/lib/engine';
 import { dateKey, prettyDate } from '@/lib/dates';
 import { defaultMeal } from '@/lib/search';
@@ -46,7 +46,7 @@ export default function FoodDetail() {
   const report = useApp((s) => s.reportFood);
   const override = useApp((s) => (id ? s.imageOverrides[id] : undefined));
   const setOverride = useApp((s) => s.setImageOverride);
-  const adult = useApp((s) => isAdult(s.profile.age));
+  const adult = useApp((s) => !isMinor(s.profile.age));
   const meals = useMeals();
   const units = useMemo(() => (food ? unitsFor(food) : []), [food]);
   // grams first: the amount starts at the product's usual serving (in grams) and every value is calculated from it
