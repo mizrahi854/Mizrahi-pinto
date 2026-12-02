@@ -22,6 +22,15 @@ import { light, fonts, radius, space, colors } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
 import { pickProductImage } from '@/lib/pickImage';
 
+function CalcItem({ v, u, big }: { v: number | null | undefined; u: string; big?: boolean }) {
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <Text style={[styles.calcV, big && { color: light.accent }]}>{v == null ? '?' : big ? v : `${v} ג׳`}</Text>
+      <Text style={styles.calcU}>{u}</Text>
+    </View>
+  );
+}
+
 /** 19 Product details + quantity picker */
 export default function FoodDetail() {
   const { id, meal: pMeal, date: pDate } = useLocalSearchParams<{ id: string; meal?: string; date?: string }>();
@@ -40,10 +49,12 @@ export default function FoodDetail() {
   const adult = useApp((s) => isAdult(s.profile.age));
   const meals = useMeals();
   const units = useMemo(() => (food ? unitsFor(food) : []), [food]);
-  const [unitIdx, setUnitIdx] = useState(food && food.portions.length ? 1 : 0);
+  // grams first: the amount starts at the product's usual serving (in grams) and every value is calculated from it
+  const [unitIdx, setUnitIdx] = useState(0);
+  const startGrams = food?.portions[0]?.grams ? Math.round(food.portions[0].grams) : 100;
   const unit = units[unitIdx] ?? units[0] ?? { label: 'ג׳', grams: null };
-  const [amount, setAmount] = useState(unitIdx === 0 ? 100 : 1);
-  const [text, setText] = useState(String(unitIdx === 0 ? 100 : 1));
+  const [amount, setAmount] = useState(startGrams);
+  const [text, setText] = useState(String(startGrams));
   const [ruler, setRuler] = useState(false);
   const target = useLogTarget(pMeal, pDate);
   const [meal, setMeal] = useState(target.meal);
@@ -169,6 +180,15 @@ export default function FoodDetail() {
         </View>
         <Tap onPress={() => setAmt(amount - step)} label="הקטנת כמות"><View style={styles.stepBtn}><Icon name="minus" size={24} color={light.text} /></View></Tap>
       </View>
+      {food.per100 && calc.grams != null && (
+        <View style={styles.calcRow} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${Math.round(calc.grams)} ${baseUnit}: ${adult && n.kcal != null ? `${n.kcal} קלוריות, ` : ''}חלבון ${n.protein ?? 'לא ידוע'}, פחמימות ${n.carbs ?? 'לא ידוע'}, שומן ${n.fat ?? 'לא ידוע'} גרם`}>
+          <Text style={styles.calcG}>{Math.round(calc.grams)} {baseUnit} =</Text>
+          {adult && <CalcItem v={n.kcal} u="קק״ל" big />}
+          <CalcItem v={n.protein} u="חלבון" />
+          <CalcItem v={n.carbs} u="פחמ׳" />
+          <CalcItem v={n.fat} u="שומן" />
+        </View>
+      )}
       {unit.grams == null && (
         <Tap onPress={() => setRuler(!ruler)} label={ruler ? 'הסתרת סרגל' : 'בחירה בסרגל'}>
           <Text style={[ls.muted, { textAlign: 'center', color: light.accentText, paddingVertical: 10 }]}>{ruler ? 'הסתרת הסרגל' : 'בחירה בסרגל נגלל'}</Text>
@@ -225,6 +245,10 @@ export default function FoodDetail() {
 }
 
 const styles = StyleSheet.create({
+  calcRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: space.sm, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: '#FFF3EA', borderWidth: 1, borderColor: 'rgba(245,121,37,0.25)' },
+  calcG: { fontFamily: fonts.bold, fontSize: 15, color: light.text },
+  calcV: { fontFamily: fonts.bold, fontSize: 16, color: light.text },
+  calcU: { fontFamily: fonts.regular, fontSize: 11.5, color: light.text2 },
   imgCredit: { fontFamily: fonts.regular, fontSize: 11, color: 'rgba(245,245,245,0.75)', textAlign: 'center', marginTop: 4 },
   heroImgWrap: { alignItems: 'center' },
   imgActions: { flexDirection: 'row', gap: 8, marginTop: 6 },

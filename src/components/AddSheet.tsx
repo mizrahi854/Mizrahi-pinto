@@ -1,19 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
 import { router } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
-import { Icon, IconName } from './Icon';
-import { Tap, toast, useDragToClose } from './ui';
+import { Icon } from './Icon';
+import { Tap, useDragToClose } from './ui';
 import { MAX_W } from './Brand';
-import { ProductImage } from './ProductImage';
-import { useApp, findFood } from '@/store/useApp';
+import { useApp } from '@/store/useApp';
 import { useMeals, useLogTarget } from '@/store/selectors';
-import { prettyDate, addDays, nowTime } from '@/lib/dates';
+import { prettyDate } from '@/lib/dates';
 import { goBack } from '@/lib/nav';
-import { unitsFor, computeFoodEntry } from '@/lib/engine';
 import { useReduceTransparency } from '@/lib/a11y';
 import { colors, fonts } from '@/theme/tokens';
 import { isAdult } from '@/lib/nutrition';
@@ -37,17 +35,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
   const meals = useMeals();
   const calories = useApp((s) => isAdult(s.profile.age));
   const setLogCtx = useApp((s) => s.setLogCtx);
-  const recentIds = useApp((s) => s.recentFoodIds);
-  const userFoods = useApp((s) => s.foods);
-  const savedCount = useApp((s) => s.savedMeals.length);
-  const addFoodToLog = useApp((s) => s.addFoodToLog);
-  const addEntry = useApp((s) => s.addEntry);
-  const removeEntry = useApp((s) => s.removeEntry);
-  const copyMeal = useApp((s) => s.copyMeal);
-  const [view, setView] = useState<'grid' | 'recent'>('grid');
-  const [kcal, setKcal] = useState('');
   React.useEffect(() => { setLogCtx(date, meal); }, [date, meal, setLogCtx]);
-  const recent = useMemo(() => recentIds.map((id) => findFood(id, userFoods)).filter((f): f is NonNullable<typeof f> => !!f).slice(0, 8), [recentIds, userFoods]);
   const close = () => goBack();
   const drag = useDragToClose(close);
   const go = (href: any) => { goBack(); setTimeout(() => router.push(href), 40); };
@@ -57,34 +45,6 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
   });
-
-  const tiles: { icon: IconName; title: string; sub: string; onPress: () => void; accent?: boolean }[] = [
-    { icon: 'barcode', title: 'סרוק ברקוד', sub: 'הוסף מוצר בשנייה', onPress: () => go({ pathname: '/barcode', params: { meal, date } }), accent: true },
-    { icon: 'camera', title: 'צלם ארוחה', sub: 'תמונה לארוחה', onPress: () => go('/meal-photo') },
-    { icon: 'search', title: 'חפש מזון', sub: 'מאגר מזונות מהיר', onPress: () => go('/foods?focus=1') },
-    { icon: 'edit', title: 'תאר את המזון', sub: 'במילים חופשיות', onPress: () => go('/describe') },
-    { icon: 'clock', title: 'מזונות אחרונים', sub: recent.length ? `${recent.length} להוספה מהירה` : 'יופיעו אחרי שימוש', onPress: () => setView('recent') },
-    { icon: 'layers', title: 'ארוחות שמורות', sub: savedCount ? `${savedCount} ארוחות` : 'הארוחות שלך', onPress: () => go('/saved-meals') },
-  ];
-
-  const quickAdd = (id: string) => {
-    const f = findFood(id, userFoods);
-    if (!f) return;
-    const unit = unitsFor(f).find((u) => u.grams != null) ?? { label: f.basis === 'ml' ? 'מ״ל' : 'ג׳', grams: null };
-    const amount = unit.grams == null ? 100 : 1;
-    const e = addFoodToLog(f, amount, unit.label, meal, date, computeFoodEntry(f, amount, unit).grams);
-    haptic.success();
-    toast(`${f.name} נוסף`, { label: 'ביטול', onPress: () => removeEntry(e.id) });
-  };
-  const saveKcal = () => {
-    const v = Number(kcal);
-    if (!kcal || !isFinite(v) || v <= 0 || v > 9999) return toast('הזן מספר קלוריות');
-    const e = addEntry({ date, meal, time: nowTime(), name: 'קלוריות', amount: 1, unitLabel: 'מנה', grams: null, nutrients: { kcal: Math.round(v), protein: null, carbs: null, fat: null } });
-    haptic.success();
-    setKcal('');
-    toast(`נשמר · ${Math.round(v)} קק״ל ל${meals.find((m) => m.key === meal)?.label}`, { label: 'ביטול', onPress: () => removeEntry(e.id) });
-    close();
-  };
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={st.root}>
@@ -106,15 +66,23 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ maxHeight: 600 }}>
-            {/* meal / calories toggle */}
-            <View style={st.seg} accessibilityRole="tablist">
-              <Pressable onPress={() => setView('grid')} accessibilityRole="tab" accessibilityState={{ selected: true }} accessibilityLabel="הוסף ארוחה" style={[st.segItem, st.segOn]}>
-                <LinearGradient colors={['#E8691F', colors.accentButton]} style={StyleSheet.absoluteFill} />
-                <Icon name="food" size={20} color="#fff" /><Text style={[st.segText, { color: '#fff' }]}>הוסף ארוחה</Text>
-              </Pressable>
-              <Pressable onPress={() => go({ pathname: '/add-calories', params: { date } })} accessibilityRole="tab" accessibilityState={{ selected: false }} accessibilityLabel={calories ? 'הוסף קלוריות' : 'הזנה ידנית'} style={st.segItem}>
-                <Icon name={calories ? 'flame' : 'edit'} size={20} color={INK} /><Text style={st.segText}>{calories ? 'הוסף קלוריות' : 'הזנה ידנית'}</Text>
-              </Pressable>
+            {/* two clear choices: a meal (food + grams, values calculated) or a plain calorie number */}
+            <View style={st.two}>
+              <Tap onPress={() => go({ pathname: '/foods', params: { focus: '1', meal, date } })} label="הוסף ארוחה. חיפוש מזון, בחירת גרמים, הערכים מחושבים" style={{ flex: 1 }}>
+                <View style={[st.big, st.bigOn]}>
+                  <LinearGradient colors={['#E8691F', colors.accentButton]} style={StyleSheet.absoluteFill} />
+                  <Icon name="food" size={40} color="#fff" strokeWidth={1.7} />
+                  <Text style={[st.bigTitle, { color: '#fff' }]}>הוסף ארוחה</Text>
+                  <Text style={[st.bigSub, { color: 'rgba(255,255,255,0.88)' }]}>בוחרים מזון וגרמים{'\n'}והערכים מחושבים</Text>
+                </View>
+              </Tap>
+              <Tap onPress={() => go({ pathname: '/add-calories', params: { date } })} label={calories ? 'הוסף קלוריות. מספר בלבד, או גרמים של חלבון, פחמימות ושומן' : 'הזנה ידנית'} style={{ flex: 1 }}>
+                <View style={st.big}>
+                  <Icon name={calories ? 'flame' : 'edit'} size={40} color={colors.accentButton} strokeWidth={1.7} />
+                  <Text style={st.bigTitle}>{calories ? 'הוסף קלוריות' : 'הזנה ידנית'}</Text>
+                  <Text style={st.bigSub}>{calories ? 'רק מספר, או גרמים\nשל חלבון/פחמימה/שומן' : 'שם המאכל בלבד'}</Text>
+                </View>
+              </Tap>
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.meals} accessibilityRole="radiogroup">
@@ -126,66 +94,6 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
               <Text style={st.when}>{prettyDate(date)}</Text>
             </ScrollView>
 
-            {view === 'grid' ? (
-              <View style={st.grid}>
-                {tiles.map((t) => (
-                  <Tap key={t.title} onPress={t.onPress} label={`${t.title}. ${t.sub}`} style={st.tileWrap}>
-                    <View style={st.tile}>
-                      <Icon name={t.icon} size={34} color={t.accent ? colors.accentButton : INK} strokeWidth={1.7} />
-                      <Text style={st.tileTitle}>{t.title}</Text>
-                      <Text style={st.tileSub} numberOfLines={1}>{t.sub}</Text>
-                    </View>
-                  </Tap>
-                ))}
-              </View>
-            ) : (
-              <View style={{ gap: 6, marginTop: 4 }}>
-                <Tap onPress={() => setView('grid')} label="חזרה לאפשרויות"><View style={st.back}><Icon name="chevron" size={18} color={INK} /><Text style={st.tileTitle}>מזונות אחרונים</Text></View></Tap>
-                {recent.length ? recent.map((f) => (
-                  <View key={f.id} style={st.recent}>
-                    <ProductImage food={f} size="thumb" style={{ width: 48, height: 48, borderRadius: 12 }} />
-                    <Pressable onPress={() => go({ pathname: '/food/[id]', params: { id: f.id, meal, date } })} accessibilityRole="button" accessibilityLabel={`${f.name}. בחירת כמות`} style={{ flex: 1, minHeight: 50, justifyContent: 'center' }}>
-                      <Text style={st.recentName} numberOfLines={1}>{f.name}</Text>
-                      <Text style={st.tileSub} numberOfLines={1}>{f.portions[0] ? `${f.portions[0].label} · ${f.portions[0].grams} ג׳` : '100 ג׳'}</Text>
-                    </Pressable>
-                    <Tap onPress={() => quickAdd(f.id)} label={`הוספה מהירה של ${f.name}`}><View style={st.plus}><Icon name="plus" size={22} color="#fff" strokeWidth={2.4} /></View></Tap>
-                  </View>
-                )) : <Text style={[st.tileSub, { textAlign: 'center', padding: 16 }]}>מוצרים שתוסיף יופיעו כאן להוספה בלחיצה אחת.</Text>}
-                <Tap onPress={() => { const n = copyMeal(addDays(date, -1), meal, date); haptic.success(); toast(n ? `${n} פריטים הועתקו מאתמול` : 'אין פריטים בארוחה הזו אתמול'); if (n) close(); }} label="שכפול אותה ארוחה מאתמול">
-                  <View style={st.back}><Icon name="copy" size={18} color={INK} /><Text style={st.tileSub}>שכפול {meals.find((m) => m.key === meal)?.label} מאתמול</Text></View>
-                </Tap>
-              </View>
-            )}
-
-            {calories && (
-              <>
-                <View style={st.hr} />
-                <View style={st.quick}>
-                  <Icon name="flame" size={26} color={colors.accentButton} />
-                  <Text style={st.quickLabel}>הוסף קלוריות{'\n'}מהיר</Text>
-                  <View style={st.quickField}>
-                    <TextInput value={kcal} onChangeText={(t) => setKcal(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" inputMode="numeric" placeholder="0" placeholderTextColor="#9A9CA0" style={st.quickInput} accessibilityLabel="מספר קלוריות להזנה מהירה" returnKeyType="done" onSubmitEditing={saveKcal} />
-                    <Text style={st.unit}>קק״ל</Text>
-                  </View>
-                  <Tap onPress={saveKcal} label="שמירת הקלוריות">
-                    <View style={st.save}><LinearGradient colors={['#E8691F', colors.accentButton]} style={StyleSheet.absoluteFill} /><Icon name="check" size={20} color="#fff" strokeWidth={2.4} /><Text style={st.saveText}>שמור</Text></View>
-                  </Tap>
-                </View>
-              </>
-            )}
-
-            {planning && (
-              <>
-                <View style={st.hr} />
-                <View style={st.planRow}>
-                  {([['dumbbell', 'תכנן אימון', '/workout'], ['layers', 'תוכנית מוכנה', '/programs'], ['cloche', 'תכנן מסעדה', { pathname: '/event', params: { type: 'restaurant' } }], ['alarm', 'תזכורת', { pathname: '/alarm', params: { new: '1' } }]] as [IconName, string, any][]).map(([ic, l, href]) => (
-                    <Tap key={l} onPress={() => go(href)} label={l} style={{ flex: 1 }}>
-                      <View style={st.planBtn}><Icon name={ic} size={20} color={INK} /><Text style={st.planText}>{l}</Text></View>
-                    </Tap>
-                  ))}
-                </View>
-              </>
-            )}
           </ScrollView>
         </View>
       </Animated.View>
@@ -196,6 +104,11 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
 const glassTile = Platform.OS === 'web' ? ({ boxShadow: '0 8px 24px rgba(20,22,30,0.08), inset 0 1px 0 rgba(255,255,255,0.9)' } as any) : { shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } };
 
 const st = StyleSheet.create({
+  two: { flexDirection: 'row', gap: 12, marginTop: 6 },
+  big: { minHeight: 178, borderRadius: 28, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  bigOn: { borderColor: 'transparent' },
+  bigTitle: { fontFamily: fonts.bold, fontSize: 19, color: INK },
+  bigSub: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#5F6166', textAlign: 'center' },
   root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   wrap: { width: '100%', maxWidth: MAX_W },
   sheet: { borderTopLeftRadius: 40, borderTopRightRadius: 40, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', paddingHorizontal: 18 },

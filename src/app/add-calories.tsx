@@ -36,17 +36,22 @@ export default function AddCalories() {
   const [meal, setMeal] = useState(target.meal);
   const [date, setDate] = useState(target.date);
   const [time, setTime] = useState(nowTime());
-  const [more, setMore] = useState(!!(savedDraft?.protein || savedDraft?.carbs || savedDraft?.fat));
+  const [more, setMore] = useState(true);
   const [details, setDetails] = useState(!!p.meal);
   const [err, setErr] = useState<string | null>(null);
   const saving = useRef(false);
+  const g = (v: string) => { const x = Number(v); return v.trim() && isFinite(x) && x >= 0 ? x : null; };
+  const [P, C, F] = [g(d.protein), g(d.carbs), g(d.fat)];
+  const fromMacros = P == null && C == null && F == null ? null : Math.round((P ?? 0) * 4 + (C ?? 0) * 4 + (F ?? 0) * 9);
   const upd = (patch: Partial<Draft>) => { const n = { ...d, ...patch }; setD(n); setErr(null); setDraft('add-calories', n); };
 
   const save = () => {
     if (saving.current) return;
     const { value, errors } = validateNutrients(calories ? { kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat } : {});
     if (errors.length) return setErr(errors[0]!);
-    if (calories && value.kcal == null) return setErr('הזן מספר קלוריות');
+    // only grams given → calories from the standard factors (4 per g protein/carbs, 9 per g fat)
+    if (calories && value.kcal == null && fromMacros != null) value.kcal = fromMacros;
+    if (calories && value.kcal == null) return setErr('הזן קלוריות, או גרמים של חלבון / פחמימות / שומן');
     if (!calories && d.name.trim().length < 2) return setErr('הזן שם למאכל');
     if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) return setErr('שעה לא תקינה (למשל 13:30)');
     saving.current = true;
@@ -73,7 +78,7 @@ export default function AddCalories() {
             onChangeText={(t) => upd({ kcal: t.replace(/[^\d]/g, '') })}
             keyboardType="number-pad"
             inputMode="numeric"
-            placeholder="0"
+            placeholder={fromMacros != null ? String(fromMacros) : '0'}
             placeholderTextColor="rgba(255,255,255,0.3)"
             style={styles.kcal}
             accessibilityLabel="מספר קלוריות"
@@ -114,7 +119,7 @@ export default function AddCalories() {
       {calories && (
         <>
           <Tap onPress={() => setMore(!more)} label={more ? 'הסתרת ערכים נוספים' : 'הוספת חלבון, פחמימות ושומן'}>
-            <View style={styles.moreBtn}><Text style={styles.moreText}>{more ? '− הסתרת ערכים נוספים' : '+ חלבון, פחמימות, שומן (לא חובה)'}</Text></View>
+            <View style={styles.moreBtn}><Text style={styles.moreText}>{more ? 'או לפי גרמים: חלבון, פחמימות, שומן' : '+ לפי גרמים: חלבון, פחמימות, שומן'}</Text></View>
           </Tap>
           {more && (
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -125,6 +130,11 @@ export default function AddCalories() {
                 </View>
               ))}
             </View>
+          )}
+          {more && fromMacros != null && (
+            <Text style={[styles.calc, !d.kcal && { color: colors.accentLight }]}>
+              {d.kcal ? `לפי הגרמים: ${fromMacros} קק״ל (נשמר המספר שהזנת: ${d.kcal})` : `מחושב: ${fromMacros} קק״ל`}
+            </Text>
           )}
         </>
       )}
@@ -157,6 +167,7 @@ const styles = StyleSheet.create({
   timeBox: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: colors.border },
   time: { minWidth: 56, fontFamily: fonts.semibold, fontSize: 15, color: colors.text, textAlign: 'center' },
   moreBtn: { minHeight: 44, justifyContent: 'center', marginTop: space.sm },
+  calc: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, textAlign: 'center', marginTop: space.md },
   moreText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accentLight },
   err: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(229,72,77,0.16)' },
   errText: { fontFamily: fonts.medium, fontSize: 14, color: '#FFD3C8', flex: 1 },
