@@ -251,3 +251,28 @@ test('Open Food Facts rows map to foods with source, barcode and no invented val
   assert.equal(searchLocal([bamba!], '7290000066').length, 1, 'barcode prefix search');
   assert.equal(searchLocal([bamba!], 'bamba').length, 1, 'English name');
 });
+
+test('ready-made programs: workouts on the chosen weekdays, menus built only from known foods', async () => {
+  const { WORKOUT_PROGRAMS, MENU_PLANS } = await import('../data/programs');
+  const { programWorkouts, menuMeals } = await import('./programs');
+  const { STARTER_FOODS } = await import('../data/foods');
+  const { parseKey } = await import('./dates');
+  const fb = WORKOUT_PROGRAMS.find((p) => p.id === 'fb3')!;
+  const list = programWorkouts(fb, '2026-12-06', 4, [0, 2, 4], '18:00'); // 2026-12-06 is a Sunday
+  assert.equal(list.length, 12);
+  assert.ok(list.every((w) => [0, 2, 4].includes(parseKey(w.date).getDay())));
+  assert.equal(list[0]!.name, 'גוף מלא A');
+  assert.equal(list[1]!.name, 'גוף מלא B', 'sessions rotate');
+  assert.ok(list.every((w) => w.programId === 'w:fb3'));
+  const byId = new Map(STARTER_FOODS.map((f) => [f.id, f]));
+  for (const plan of MENU_PLANS) {
+    for (const day of plan.days) for (const lines of Object.values(day)) for (const [id, unit] of lines ?? []) {
+      const f = byId.get(id);
+      assert.ok(f, `${plan.id}: food ${id} exists`);
+      assert.ok(f!.per100?.kcal != null, `${plan.id}: ${f!.name} has known values`);
+      assert.ok(f!.portions.some((p) => p.label === unit), `${plan.id}: ${f!.name} has unit ${unit}`);
+    }
+    const meals = menuMeals(plan, '2026-12-06', 7, (id) => byId.get(id));
+    assert.equal(meals.length, 28, `${plan.id}: 4 meals × 7 days`);
+  }
+});

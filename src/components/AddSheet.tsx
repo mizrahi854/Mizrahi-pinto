@@ -9,13 +9,14 @@ import { Icon, IconName } from './Icon';
 import { Tap, toast, useDragToClose } from './ui';
 import { MAX_W } from './Brand';
 import { ProductImage } from './ProductImage';
-import { useApp, findFood, tracksCalories } from '@/store/useApp';
+import { useApp, findFood } from '@/store/useApp';
 import { useMeals, useLogTarget } from '@/store/selectors';
 import { prettyDate, addDays, nowTime } from '@/lib/dates';
 import { goBack } from '@/lib/nav';
 import { unitsFor, computeFoodEntry } from '@/lib/engine';
 import { useReduceTransparency } from '@/lib/a11y';
 import { colors, fonts } from '@/theme/tokens';
+import { isAdult } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
 
 const INK = '#131416';
@@ -34,7 +35,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
   const [meal, setMeal] = useState(target.meal);
   const date = target.date;
   const meals = useMeals();
-  const calories = useApp((s) => tracksCalories(s.profile));
+  const calories = useApp((s) => isAdult(s.profile.age));
   const setLogCtx = useApp((s) => s.setLogCtx);
   const recentIds = useApp((s) => s.recentFoodIds);
   const userFoods = useApp((s) => s.foods);
@@ -58,7 +59,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
   });
 
   const tiles: { icon: IconName; title: string; sub: string; onPress: () => void; accent?: boolean }[] = [
-    { icon: 'barcode', title: 'סרוק ברקוד', sub: 'הוסף מוצר בשנייה', onPress: () => go('/barcode'), accent: true },
+    { icon: 'barcode', title: 'סרוק ברקוד', sub: 'הוסף מוצר בשנייה', onPress: () => go({ pathname: '/barcode', params: { meal, date } }), accent: true },
     { icon: 'camera', title: 'צלם ארוחה', sub: 'תמונה לארוחה', onPress: () => go('/meal-photo') },
     { icon: 'search', title: 'חפש מזון', sub: 'מאגר מזונות מהיר', onPress: () => go('/foods?focus=1') },
     { icon: 'edit', title: 'תאר את המזון', sub: 'במילים חופשיות', onPress: () => go('/describe') },
@@ -111,7 +112,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
                 <LinearGradient colors={['#E8691F', colors.accentButton]} style={StyleSheet.absoluteFill} />
                 <Icon name="food" size={20} color="#fff" /><Text style={[st.segText, { color: '#fff' }]}>הוסף ארוחה</Text>
               </Pressable>
-              <Pressable onPress={() => go({ pathname: '/add-calories', params: { meal, date } })} accessibilityRole="tab" accessibilityState={{ selected: false }} accessibilityLabel={calories ? 'הוסף קלוריות' : 'הזנה ידנית'} style={st.segItem}>
+              <Pressable onPress={() => go({ pathname: '/add-calories', params: { date } })} accessibilityRole="tab" accessibilityState={{ selected: false }} accessibilityLabel={calories ? 'הוסף קלוריות' : 'הזנה ידנית'} style={st.segItem}>
                 <Icon name={calories ? 'flame' : 'edit'} size={20} color={INK} /><Text style={st.segText}>{calories ? 'הוסף קלוריות' : 'הזנה ידנית'}</Text>
               </Pressable>
             </View>
@@ -177,7 +178,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
               <>
                 <View style={st.hr} />
                 <View style={st.planRow}>
-                  {([['dumbbell', 'תכנן אימון', '/workout'], ['cloche', 'תכנן מסעדה', { pathname: '/event', params: { type: 'restaurant' } }], ['alarm', 'הוסף תזכורת', { pathname: '/alarm', params: { new: '1' } }]] as [IconName, string, any][]).map(([ic, l, href]) => (
+                  {([['dumbbell', 'תכנן אימון', '/workout'], ['layers', 'תוכנית מוכנה', '/programs'], ['cloche', 'תכנן מסעדה', { pathname: '/event', params: { type: 'restaurant' } }], ['alarm', 'תזכורת', { pathname: '/alarm', params: { new: '1' } }]] as [IconName, string, any][]).map(([ic, l, href]) => (
                     <Tap key={l} onPress={() => go(href)} label={l} style={{ flex: 1 }}>
                       <View style={st.planBtn}><Icon name={ic} size={20} color={INK} /><Text style={st.planText}>{l}</Text></View>
                     </Tap>

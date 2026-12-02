@@ -108,6 +108,11 @@ type State = {
   reportFood: (foodId: string | undefined, text: string) => void;
 
   upsertPlannedMeal: (m: Omit<PlannedMeal, 'id'> & { id?: string }) => string;
+  /** ready-made programs currently in the plan */
+  activePrograms: { workout?: { id: string; start: string; weeks: number }; menu?: { id: string; start: string; days: number } };
+  applyProgram: (kind: 'workout' | 'menu', meta: { id: string; start: string; weeks?: number; days?: number }, workouts: Omit<PlannedWorkout, 'id' | 'status'>[], meals: Omit<PlannedMeal, 'id'>[]) => void;
+  /** removes the program's items that were not done/eaten yet */
+  removeProgram: (kind: 'workout' | 'menu') => number;
   removePlannedMeal: (id: string) => PlannedMeal | undefined;
   restorePlannedMeal: (m: PlannedMeal) => void;
   eatPlannedMeal: (id: string) => number;
@@ -177,6 +182,7 @@ const initialData = {
   searchHistory: [] as string[],
   savedMeals: [] as SavedMeal[],
   plannedMeals: [] as PlannedMeal[],
+  activePrograms: {} as State['activePrograms'],
   events: [] as PlanEvent[],
   shabbat: defaultShabbat,
   restaurants: [] as Restaurant[],
@@ -329,6 +335,29 @@ export const useApp = create<State>()(
       },
       reportFood: (foodId, text) => set((s) => ({ reports: [...s.reports, { foodId, text, at: Date.now() }] })),
 
+      applyProgram: (kind, meta, wos, meals) => {
+        // replace a previous program of the same kind (keep what was already done / eaten)
+        get().removeProgram(kind);
+        set((s) => {
+          const dates = new Set(wos.map((w) => w.date));
+          return {
+            workouts: [...s.workouts.filter((x) => !(x.rest && dates.has(x.date))), ...wos.map((w) => ({ ...w, id: uid(), status: 'planned' as const }))],
+            plannedMeals: [...s.plannedMeals, ...meals.map((m) => ({ ...m, id: uid() }))],
+            activePrograms: { ...s.activePrograms, [kind]: kind === 'workout' ? { id: meta.id, start: meta.start, weeks: meta.weeks ?? 4 } : { id: meta.id, start: meta.start, days: meta.days ?? 7 } },
+          };
+        });
+      },
+      removeProgram: (kind) => {
+        const tag = kind === 'workout' ? 'w:' : 'm:';
+        let n = 0;
+        set((s) => {
+          const workouts = s.workouts.filter((w) => { const drop = !!w.programId?.startsWith(tag) && w.status === 'planned'; if (drop) n++; return !drop; });
+          const plannedMeals = s.plannedMeals.filter((m) => { const drop = !!m.programId?.startsWith(tag) && !m.eatenAt; if (drop) n++; return !drop; });
+          const activePrograms = { ...s.activePrograms }; delete activePrograms[kind];
+          return { workouts, plannedMeals, activePrograms };
+        });
+        return n;
+      },
       upsertPlannedMeal: (m) => {
         const id = m.id ?? uid();
         set((s) => ({ plannedMeals: [...s.plannedMeals.filter((x) => x.id !== id), { ...m, id }] }));

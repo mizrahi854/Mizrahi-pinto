@@ -4,7 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Panel } from '@/components/Panel';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
-import { useApp, tracksCalories } from '@/store/useApp';
+import { useApp } from '@/store/useApp';
+import { isAdult } from '@/lib/nutrition';
 import { useMeals, useLogTarget } from '@/store/selectors';
 import { validateNutrients } from '@/lib/nutrition';
 import { dateKey, nowTime, addDays, prettyDate } from '@/lib/dates';
@@ -22,7 +23,8 @@ const EMPTY: Draft = { kcal: '', name: '', protein: '', carbs: '', fat: '' };
 export default function AddCalories() {
   const p = useLocalSearchParams<{ date?: string; meal?: string }>();
   const profile = useApp((s) => s.profile);
-  const calories = tracksCalories(profile);
+  // any adult may log a plain number; under-18 users log a dish name only (no calorie counting)
+  const calories = isAdult(profile.age);
   const addEntry = useApp((s) => s.addEntry);
   const removeEntry = useApp((s) => s.removeEntry);
   const savedDraft = useApp((s) => s.drafts['add-calories'] as Draft | undefined);
@@ -35,6 +37,7 @@ export default function AddCalories() {
   const [date, setDate] = useState(target.date);
   const [time, setTime] = useState(nowTime());
   const [more, setMore] = useState(!!(savedDraft?.protein || savedDraft?.carbs || savedDraft?.fat));
+  const [details, setDetails] = useState(!!p.meal);
   const [err, setErr] = useState<string | null>(null);
   const saving = useRef(false);
   const upd = (patch: Partial<Draft>) => { const n = { ...d, ...patch }; setD(n); setErr(null); setDraft('add-calories', n); };
@@ -57,7 +60,7 @@ export default function AddCalories() {
   };
 
   return (
-    <Panel title={calories ? 'הוספת קלוריות' : 'הזנה ידנית'} subtitle="בלי ליצור מוצר במאגר" scroll
+    <Panel title={calories ? 'הוספת קלוריות' : 'הזנה ידנית'} subtitle="רק מספר – בלי לפרט מה אכלת" scroll
       footer={
         <Tap onPress={save} label="שמירה ליומן">
           <View style={styles.save}><Icon name="check" size={22} color={colors.textOnAccent} strokeWidth={2.4} /><Text style={styles.saveText}>שמירה</Text></View>
@@ -86,19 +89,27 @@ export default function AddCalories() {
       <Text style={styles.label}>שם המאכל {calories ? <Text style={styles.muted}>(לא חובה)</Text> : null}</Text>
       <TextInput value={d.name} onChangeText={(t) => upd({ name: t })} placeholder="למשל: שוקולד, עוגה במשרד" placeholderTextColor="rgba(255,255,255,0.4)" style={styles.input} accessibilityLabel="שם המאכל" autoFocus={!calories} returnKeyType="done" />
 
-      <Text style={styles.label}>סוג הארוחה</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <Tap onPress={() => setDetails(!details)} label={details ? 'הסתרת ארוחה ושעה' : 'בחירת ארוחה ושעה'}>
+        <View style={styles.moreBtn}><Text style={styles.moreText}>{details ? '− הסתרת ארוחה ושעה' : `+ ארוחה ושעה (לא חובה · כעת: ${meals.find((m) => m.key === meal)?.label ?? ''}, ${time})`}</Text></View>
+      </Tap>
+      {details && (
+        <>
+          <Text style={styles.label}>סוג הארוחה</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {meals.map((m) => <Chip key={m.key} label={m.label} on={meal === m.key} onPress={() => setMeal(m.key)} />)}
-      </ScrollView>
+        </ScrollView>
 
-      <Text style={styles.label}>תאריך ושעה</Text>
-      <View style={[styles.chips, { flexWrap: 'wrap' }]}>
+        <Text style={styles.label}>תאריך ושעה</Text>
+        <View style={[styles.chips, { flexWrap: 'wrap' }]}>
         {[0, -1, -2].map((k) => { const v = addDays(dateKey(), k); return <Chip key={v} label={prettyDate(v)} on={date === v} onPress={() => setDate(v)} />; })}
         <View style={styles.timeBox}>
           <Icon name="clock" size={18} color={colors.text2} />
           <TextInput value={time} onChangeText={setTime} style={styles.time} maxLength={5} keyboardType="numbers-and-punctuation" accessibilityLabel="שעה" />
         </View>
-      </View>
+        </View>
+
+        </>
+      )}
 
       {calories && (
         <>

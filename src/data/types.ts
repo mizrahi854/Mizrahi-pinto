@@ -89,6 +89,8 @@ export type PlannedWorkout = {
   doneAt?: number;
   reminder?: boolean;
   fromTemplate?: boolean;
+  /** set when created from a ready-made program (lets the user remove the whole program later) */
+  programId?: string;
 };
 /** Recurring weekly template (weekday 0=Sunday) used to fill future weeks automatically. */
 export type WorkoutTemplate = { day: number; name: string; muscles: MuscleGroup[]; time: string | null; durationMin?: number | null; rest?: boolean };
@@ -128,7 +130,7 @@ export type PlanEvent = {
 
 export type MealItem = { foodId?: string; name: string; amount: number; unitLabel: string; grams: number | null; nutrients: Nutrients };
 /** A meal planned ahead (future or today). Becomes diary entries only when the user marks it eaten. */
-export type PlannedMeal = { id: string; date: string; meal: MealKey; title: string; items: MealItem[]; note?: string; source?: 'manual' | 'saved' | 'shabbat' | 'restaurant'; eatenAt?: number };
+export type PlannedMeal = { id: string; date: string; meal: MealKey; title: string; items: MealItem[]; note?: string; source?: 'manual' | 'saved' | 'shabbat' | 'restaurant' | 'program'; eatenAt?: number; programId?: string };
 
 export type ShabbatMealKey = 'fri_dinner' | 'sat_breakfast' | 'sat_lunch' | 'sat_third';
 export type ShabbatPlan = {

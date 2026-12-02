@@ -36,6 +36,7 @@ export default function Plan() {
   const setTemplate = useApp((s) => s.setTemplate);
   const template = useApp((s) => s.template);
   const profile = useApp((s) => s.profile);
+  const activePrograms = useApp((s) => s.activePrograms);
   const { next } = useNextWorkout();
   const [dayMenu, setDayMenu] = useState<string | null>(null);
   const [tools, setTools] = useState(false);
@@ -102,6 +103,21 @@ export default function Plan() {
         <Quick icon="bowl" label="ארוחה" onPress={() => router.push({ pathname: '/plan-meal', params: { date: week.dates.find((d) => d >= today) ?? start } })} />
         <Quick icon="food" label="מסעדה" onPress={() => router.push({ pathname: '/event', params: { type: 'restaurant', date: week.dates.find((d) => d >= today) ?? start } })} />
         <Quick icon="star" label="שישי-שבת" onPress={() => router.push({ pathname: '/shabbat', params: { week: start } })} />
+      </View>
+
+      <View style={styles.progRow}>
+        <Tap onPress={() => router.push({ pathname: '/programs', params: { tab: 'workout' } })} label="תוכניות אימון מוכנות" style={{ flex: 1 }}>
+          <View style={styles.progCard}>
+            <Icon name="dumbbell" size={20} color={light.accent} />
+            <View style={{ flex: 1 }}><Text style={styles.progTitle}>תוכנית אימונים</Text><Text style={ls.muted} numberOfLines={1}>{activePrograms.workout ? 'פעילה · שינוי' : '6 תוכניות מוכנות'}</Text></View>
+          </View>
+        </Tap>
+        <Tap onPress={() => router.push({ pathname: '/programs', params: { tab: 'menu' } })} label="תפריטי תזונה מוכנים" style={{ flex: 1 }}>
+          <View style={styles.progCard}>
+            <Icon name="bowl" size={20} color={light.accent} />
+            <View style={{ flex: 1 }}><Text style={styles.progTitle}>תפריט תזונה</Text><Text style={ls.muted} numberOfLines={1}>{activePrograms.menu ? 'פעיל · שינוי' : '4 תפריטים מוכנים'}</Text></View>
+          </View>
+        </Tap>
       </View>
 
       <View style={{ gap: 10, marginTop: space.md }}>
@@ -193,6 +209,7 @@ export default function Plan() {
 
       <Sheet visible={tools} onClose={() => setTools(false)} title="כלי תכנון">
         <ListItem icon="repeat" title={templateAuto ? 'מילוי אוטומטי מהתבנית: פעיל' : 'מילוי אוטומטי מהתבנית: כבוי'} subtitle={template.length ? `${template.filter((t) => !t.rest).length} אימונים בשבוע בתבנית` : 'עדיין אין תבנית – שמור שבוע כתבנית'} onPress={() => { setTemplate(template, !templateAuto); toast(templateAuto ? 'מילוי אוטומטי כובה' : 'מילוי אוטומטי הופעל'); }} />
+        <ListItem icon="dumbbell" title="תוכניות אימון ותפריטים מוכנים" subtitle="הוספה לתכנון בלחיצה אחת" onPress={() => { setTools(false); router.push('/programs'); }} />
         <ListItem icon="star" title="תוכנית שישי-שבת" onPress={() => { setTools(false); router.push('/shabbat'); }} />
         <ListItem icon="food" title="מצב מסעדה" onPress={() => { setTools(false); router.push('/restaurant'); }} />
         <ListItem icon="cart" title="רשימת קניות" onPress={() => { setTools(false); router.push('/shopping'); }} />
@@ -279,6 +296,9 @@ function HeroStat({ v, l }: { v: string; l: string }) {
 }
 
 const styles = StyleSheet.create({
+  progRow: { flexDirection: 'row', gap: 10, marginTop: space.md },
+  progCard: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: '#fff', borderWidth: 1, borderColor: 'rgba(245,121,37,0.25)' },
+  progTitle: { fontFamily: fonts.semibold, fontSize: 15, color: light.text },
   hero: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   anat: { position: 'absolute', left: -16, top: 0, width: 200, height: 230, borderRadius: 30, overflow: 'hidden' },
   nextBox: { marginStart: 190, minHeight: 150, justifyContent: 'center', alignItems: 'flex-start', gap: 4 },
