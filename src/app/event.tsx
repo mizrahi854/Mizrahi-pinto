@@ -13,6 +13,7 @@ import { goBack } from '@/lib/nav';
 import type { PlanEventType, RestaurantType } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 const TYPES: { key: PlanEventType; label: string }[] = [
   { key: 'family', label: 'ארוחה משפחתית' },
@@ -21,7 +22,7 @@ const TYPES: { key: PlanEventType; label: string }[] = [
 ];
 
 /** Add/edit a weekly-plan event: family meal, restaurant outing or special event (wedding, birthday…). */
-export default function EventEdit() {
+function EventEditScreen() {
   const p = useLocalSearchParams<{ id?: string; type?: string; date?: string }>();
   const existing = useApp((s) => s.events.find((e) => e.id === p.id));
   const upsert = useApp((s) => s.upsertEvent);
@@ -84,3 +85,11 @@ const styles = StyleSheet.create({
   del: { marginTop: space.lg, minHeight: 50, borderRadius: radius.pill, borderWidth: 1.5, borderColor: light.border, backgroundColor: light.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   delText: { fontFamily: fonts.semibold, fontSize: 15, color: '#C2361B' },
 });
+
+export default function EventEdit() {
+  return (
+    <Gate feature="weeklyPlanner">
+      <EventEditScreen />
+    </Gate>
+  );
+}

@@ -17,12 +17,13 @@ import { defaultMeal } from '@/lib/search';
 import type { RestaurantDish, RestaurantType } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 /**
  * "אני יוצא למסעדה" – plan an outing, find or enter a dish, save favourites, attach to the diary.
  * Values without official restaurant data are labelled as estimates; allergens are never invented.
  */
-export default function RestaurantMode() {
+function RestaurantModeScreen() {
   const p = useLocalSearchParams<{ event?: string }>();
   const event = useApp((s) => s.events.find((e) => e.id === p.event));
   const upsertEvent = useApp((s) => s.upsertEvent);
@@ -223,3 +224,11 @@ const styles = StyleSheet.create({
   star: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   sheetText: { color: 'rgba(255,255,255,0.82)', fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, marginBottom: 6 },
 });
+
+export default function RestaurantMode() {
+  return (
+    <Gate feature="restaurant">
+      <RestaurantModeScreen />
+    </Gate>
+  );
+}

@@ -15,9 +15,10 @@ import { goBack } from '@/lib/nav';
 import type { MealItem } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 /** Plan a meal ahead (or for today): title, day, meal type, optional items from the database or a saved meal. */
-export default function PlanMeal() {
+function PlanMealScreen() {
   const p = useLocalSearchParams<{ id?: string; date?: string; meal?: string; title?: string }>();
   const existing = useApp((s) => s.plannedMeals.find((m) => m.id === p.id));
   const upsert = useApp((s) => s.upsertPlannedMeal);
@@ -115,3 +116,11 @@ const styles = StyleSheet.create({
   btn: { minHeight: 50, borderRadius: radius.pill, borderWidth: 1.5, borderColor: light.border, backgroundColor: light.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   btnText: { fontFamily: fonts.semibold, fontSize: 15, color: light.text },
 });
+
+export default function PlanMeal() {
+  return (
+    <Gate feature="weeklyPlanner">
+      <PlanMealScreen />
+    </Gate>
+  );
+}

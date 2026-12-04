@@ -11,12 +11,13 @@ import { dateKey, parseKey, prettyDate, addDays } from '@/lib/dates';
 import { isAdult } from '@/lib/nutrition';
 import { light, space, radius, colors } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 type Metric = 'weightKg' | 'waistCm' | 'heightCm';
 const LABEL: Record<Metric, { title: string; unit: string }> = { weightKg: { title: 'משקל', unit: 'ק״ג' }, waistCm: { title: 'היקף מותניים', unit: 'ס״מ' }, heightCm: { title: 'גובה', unit: 'ס״מ' } };
 
 /** Personal measurement log: weight, waist, height – history list and charts over time. */
-export default function Measurements() {
+function MeasurementsScreen() {
   const list = useApp((s) => s.measurements);
   const upsert = useApp((s) => s.upsertMeasurement);
   const remove = useApp((s) => s.removeMeasurement);
@@ -26,7 +27,7 @@ export default function Measurements() {
   const [vals, setVals] = useState({ weightKg: '', waistCm: '', heightCm: '' });
   React.useEffect(() => { setVals({ weightKg: cur?.weightKg?.toString() ?? '', waistCm: cur?.waistCm?.toString() ?? '', heightCm: cur?.heightCm?.toString() ?? '' }); }, [cur, date]);
   const [metric, setMetric] = useState<Metric>('weightKg');
-  const [range, setRange] = useState<'30' | '90' | 'all'>('90');
+  const [range, setRange] = useState<'7' | '30' | '90' | '180' | '365'>('90');
 
   const save = () => {
     const num = (v: string, min: number, max: number) => { const n = Number(v); return v && isFinite(n) && n >= min && n <= max ? n : undefined; };
@@ -37,7 +38,7 @@ export default function Measurements() {
     toast(`נשמר ל${prettyDate(date)}`);
   };
 
-  const from = range === 'all' ? '0000' : addDays(dateKey(), -Number(range));
+  const from = addDays(dateKey(), -Number(range));
   const series = list.filter((m) => m.date >= from && m[metric] != null).map((m) => ({ label: `${parseKey(m.date).getDate()}/${parseKey(m.date).getMonth() + 1}`, value: m[metric]! }));
 
   return (
@@ -54,7 +55,7 @@ export default function Measurements() {
 
       <Group title="גרף לאורך זמן">
         <Segmented value={metric} onChange={setMetric} options={(Object.keys(LABEL) as Metric[]).map((k) => ({ key: k, label: LABEL[k].title }))} />
-        <Segmented value={range} onChange={setRange} options={[{ key: '30', label: '30 יום' }, { key: '90', label: '90 יום' }, { key: 'all', label: 'הכל' }]} />
+        <Segmented value={range} onChange={setRange} options={[{ key: '7', label: 'שבוע' }, { key: '30', label: 'חודש' }, { key: '90', label: '3 חודשים' }, { key: '180', label: 'חצי שנה' }, { key: '365', label: 'שנה' }]} />
         {/* the chart is drawn for dark surfaces – keep it on one for legible axis labels */}
         <View style={styles.chart}>{series.length >= 2 ? <LineChart data={series} unit={LABEL[metric].unit} /> : <Text style={[ls.muted, { textAlign: 'center', padding: space.lg, color: '#D8CFCA' }]}>צריך לפחות שתי מדידות כדי להציג גרף</Text>}</View>
       </Group>
@@ -79,3 +80,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: light.card, borderRadius: radius.md, paddingStart: 14, minHeight: 56 },
   del: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
+
+export default function Measurements() {
+  return (
+    <Gate feature="measurementHistory">
+      <MeasurementsScreen />
+    </Gate>
+  );
+}

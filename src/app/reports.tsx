@@ -11,9 +11,10 @@ import { useApp, tracksCalories } from '@/store/useApp';
 import { daysFor, metricSeries, aggregate, bucket, RANGE_DAYS, Range } from '@/lib/stats';
 import { dateKey, addDays } from '@/lib/dates';
 import { colors, fonts, radius, space } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /** Reports & statistics (moved from the tab bar to Profile) – approved structure: dot headline, glass tiles, weekly calories bars, weight trend */
-export default function Stats() {
+function StatsScreen() {
   const entries = useApp((s) => s.entries);
   const workoutsList = useApp((s) => s.workouts);
   const water = useApp((s) => s.water);
@@ -168,3 +169,11 @@ const styles = StyleSheet.create({
   glow: { marginTop: space.md, padding: 16, borderRadius: radius.xl, backgroundColor: 'rgba(26,15,9,0.95)', borderWidth: 1, borderColor: 'rgba(245,121,37,0.4)', overflow: 'hidden' },
   cardTitle: { fontFamily: fonts.semibold, fontSize: 17, color: colors.text },
 });
+
+export default function Stats() {
+  return (
+    <Gate feature="reports">
+      <StatsScreen />
+    </Gate>
+  );
+}

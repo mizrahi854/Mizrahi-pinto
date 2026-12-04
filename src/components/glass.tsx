@@ -52,13 +52,13 @@ export function GlowEdge() {
 }
 
 /** Round glass icon button (≥ 48pt). */
-export function GlassIcon({ icon, label, onPress, dot, size = 52 }: { icon: IconName; label: string; onPress: () => void; dot?: boolean; size?: number }) {
+export function GlassIcon({ icon, label, onPress, dot, count, size = 52 }: { icon: IconName; label: string; onPress: () => void; dot?: boolean; count?: number; size?: number }) {
   return (
     <Tap onPress={onPress} label={label}>
       <View style={[g.icon, { width: size, height: size, borderRadius: size * 0.32 }]}>
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
         <Icon name={icon} size={24} color={colors.text} strokeWidth={1.8} />
-        {dot ? <View style={g.dot} /> : null}
+        {count ? <View style={g.count}><Text style={g.countText}>{count > 9 ? '9+' : count}</Text></View> : dot ? <View style={g.dot} /> : null}
       </View>
     </Tap>
   );
@@ -135,6 +135,8 @@ export const g = StyleSheet.create({
   card: { borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: Platform.OS === 'web' ? 'rgba(40,42,46,0.55)' : 'rgba(40,42,46,0.35)' },
   pad: { padding: 16 },
   icon: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(48,50,54,0.5)' },
+  count: { position: 'absolute', top: 3, right: 3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, borderWidth: 1.5, borderColor: colors.bg },
+  countText: { fontFamily: fonts.bold, fontSize: 10.5, color: colors.textOnAccent },
   dot: { position: 'absolute', top: 7, right: 7, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 1.5, borderColor: colors.bg },
   btn: { minHeight: 56, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, overflow: 'hidden', paddingHorizontal: 20, borderWidth: 1, borderColor: 'rgba(255,190,150,0.35)' },
   btnShine: { position: 'absolute', top: 1, left: 18, right: 18, height: '45%', borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.12)' },

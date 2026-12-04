@@ -11,9 +11,10 @@ import { challengeStats, ACHIEVEMENTS } from '@/lib/challenge';
 import { addDays, dateKey, diffDays, parseKey } from '@/lib/dates';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 /** Challenge: countdown, daily tasks (workout task ticks itself from the plan), streak, achievements, history. */
-export default function ChallengeDetail() {
+function ChallengeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const reduce = useReducedMotion();
   const c = useApp((s) => s.challenges.find((x) => x.id === id));
@@ -138,3 +139,11 @@ const styles = StyleSheet.create({
   cell: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.03)' },
   celebrate: { alignItems: 'center', gap: 6, padding: space.md, marginBottom: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.accent, backgroundColor: 'rgba(245,121,37,0.12)' },
 });
+
+export default function ChallengeDetail() {
+  return (
+    <Gate feature="challenges">
+      <ChallengeDetailScreen />
+    </Gate>
+  );
+}

@@ -12,12 +12,13 @@ import { addDays, dateKey, weekOf, DAY_LONG } from '@/lib/dates';
 import { light, colors, fonts, radius, space } from '@/theme/tokens';
 import { isMinor } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 const DAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const MEAL_LABEL: Record<string, string> = { breakfast: 'בוקר', lunch: 'צהריים', dinner: 'ערב', snack: 'ביניים' };
 
 /** Ready-made workout programs and menus – preview, pick days, and drop them into the weekly plan. */
-export default function Programs() {
+function ProgramsScreen() {
   const p = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<'workout' | 'menu'>(p.tab === 'menu' ? 'menu' : 'workout');
   const active = useApp((s) => s.activePrograms);
@@ -254,3 +255,11 @@ const st = StyleSheet.create({
   chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
 });
+
+export default function Programs() {
+  return (
+    <Gate feature="workoutPlan">
+      <ProgramsScreen />
+    </Gate>
+  );
+}

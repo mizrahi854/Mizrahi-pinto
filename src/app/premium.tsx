@@ -13,6 +13,10 @@ import { Icon, IconName } from '@/components/Icon';
 import { MUSCLE_ART } from '@/data/media';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Linking } from 'react-native';
+import { toast, Field } from '@/components/ui';
+import { useApp } from '@/store/useApp';
+import { buildRequestMessage, whatsappUrl, effectiveStatus, defaultPremium } from '@/lib/premium';
 
 type Feature = { icon: IconName; title: string; desc: string };
 const PAGES: Feature[][] = [
@@ -35,21 +39,48 @@ const PAGES: Feature[][] = [
   ],
 ];
 
-const BASIC = ['יומן תזונה יומי', 'חיפוש מוצרים והזנה ידנית', 'היסטוריית ארוחות ומוצרים אחרונים', 'סיכום בסיסי', 'הזנה מספרית (למבוגרים במעקב קלוריות)'];
-const PREMIUM = ['כל מה שב-Basic', 'צילום, ברקוד ומצב מסעדה', 'תוכנית שבועית ושישי-שבת', 'דוחות, תזכורות חכמות ומאמן'];
+const BASIC = ['יומן תזונה וספירת קלוריות', 'מאגר מוצרים, ברקוד והוספת ארוחות', 'הזנה ידנית של קלוריות וערכים', 'עריכה, מחיקה והיסטוריה', 'מחשבון ערכים ומנות'];
+const PREMIUM = ['כל מה שב-Basic', 'תוכניות תזונה ואימונים', 'תכנון שבועי, שישי-שבת ומסעדה', 'תזכורות, דוחות, גרפים ומחשבונים מתקדמים'];
 const TABLE: [string, string, string][] = [
   ['יומן יומי והזנה ידנית', '✓', '✓'], ['חיפוש מוצרים', '✓', '✓'], ['היסטוריה ומוצרים אחרונים', '✓', '✓'], ['סיכום בסיסי', '✓', '✓'],
-  ['הוספת קלוריות (מבוגרים)', '✓', '✓'], ['סריקת ברקוד', '—', '✓'], ['זיהוי מזון בתמונה (AI)', '—', 'בחיבור'], ['תוכנית שבועית ואימונים', '—', '✓'],
-  ['מצב מסעדה ושישי-שבת', '—', '✓'], ['דוחות ומחשבונים מתקדמים', '—', '✓'], ['תזכורות חכמות', '—', '✓'], ['ארוחות שמורות', 'עד 5', 'ללא הגבלה'],
+  ['הוספת קלוריות (מבוגרים)', '✓', '✓'], ['סריקת ברקוד', '✓', '✓'], ['זיהוי מזון בתמונה (AI)', '—', 'בחיבור'], ['תוכנית תזונה ואימונים', '—', '✓'],
+  ['מצב מסעדה ושישי-שבת', '—', '✓'], ['דוחות, גרפים והיסטוריית מדדים', '—', '✓'], ['מחשבוני BMI/BMR/TDEE', '—', '✓'], ['תזכורות מותאמות', '—', '✓'], ['תכנון שבועי', '—', '✓'], ['ארוחות שמורות', 'עד 5', 'ללא הגבלה'],
 ];
 
-/** Premium – purchase NOT connected (placeholder only: no charge, no entitlement). All features are open during development. */
+/**
+ * Premium sell screen. No payment: "upgrade" shows the full WhatsApp message, opens WhatsApp and moves the account to
+ * PREMIUM_PENDING. Real activation = admin approval or a one-time code (the app cannot verify a WhatsApp message was sent).
+ */
 export default function Premium() {
+  const name = useApp((s) => s.profile.name);
+  const prem = useApp((s) => s.premium ?? defaultPremium);
+  const requestPremium = useApp((s) => s.requestPremium);
+  const redeem = useApp((s) => s.redeemActivationCode);
+  const status = effectiveStatus(prem);
+  const [confirm, setConfirm] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const message = buildRequestMessage(name);
+  const sendRequest = async () => {
+    haptic.success();
+    setConfirm(false);
+    try {
+      await Linking.openURL(whatsappUrl(message));
+      requestPremium(message);
+      toast('הבקשה סומנה כממתינה לאישור');
+    } catch {
+      toast('לא ניתן לפתוח את WhatsApp במכשיר הזה');
+    }
+  };
+  const submitCode = () => {
+    const r = redeem(code);
+    if (r.ok) { haptic.success(); setCodeOpen(false); setCode(''); toast('Premium הופעל'); }
+    else toast(r.reason === 'used' ? 'הקוד כבר נוצל' : 'קוד לא תקין');
+  };
   const insets = useSafeAreaInsets();
   const w = useScreenWidth();
   const reduce = useReducedMotion();
   const [info, setInfo] = useState<Feature | null>(null);
-  const [soon, setSoon] = useState(false);
   const [compare, setCompare] = useState(false);
 
   return (
@@ -97,15 +128,29 @@ export default function Premium() {
             </View>
 
             {/* CTA */}
-            <Tap onPress={() => { haptic.tap(); setSoon(true); }} label="שדרג ל-Premium (בקרוב)" style={{ marginTop: space.xl }}>
-              <View style={styles.cta}>
-                <LinearGradient colors={[colors.accentLight, colors.accent, colors.emberMid]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-                <Icon name="chevron" size={22} color="#fff" strokeWidth={2.2} />
-                <Text style={styles.ctaText}>שדרג ל-Premium</Text>
-                <Icon name="crown" size={24} color="#fff" />
+            {status === 'PREMIUM_ACTIVE' ? (
+              <View style={[styles.cta, { backgroundColor: 'rgba(40,20,8,0.95)', marginTop: space.xl }]}>
+                <Icon name="crown" size={24} color={colors.accent} />
+                <Text style={styles.ctaText}>Premium פעיל{prem.expiresAt ? ` עד ${prem.expiresAt.split('-').reverse().join('/')}` : ''}</Text>
               </View>
-            </Tap>
-            <Text style={styles.soonNote}>בקרוב · כרגע ללא רכישה וללא חיוב</Text>
+            ) : (
+              <>
+                <Tap onPress={() => { haptic.tap(); setConfirm(true); }} label={status === 'PREMIUM_PENDING' ? 'שלח בקשה שוב ב-WhatsApp' : 'רכישת Premium ב-WhatsApp'} style={{ marginTop: space.xl }}>
+                  <View style={styles.cta}>
+                    <LinearGradient colors={[colors.accentLight, colors.accent, colors.emberMid]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+                    <Icon name="chevron" size={22} color="#fff" strokeWidth={2.2} />
+                    <Text style={styles.ctaText}>{status === 'PREMIUM_PENDING' ? 'שלח בקשה שוב' : 'רכישת Premium'}</Text>
+                    <Icon name="crown" size={24} color="#fff" />
+                  </View>
+                </Tap>
+                {status === 'PREMIUM_PENDING' ? (
+                  <Text style={styles.soonNote}>הבקשה ממתינה לאישור. פתיחת WhatsApp אינה מוכיחה שההודעה נשלחה, ולכן Premium יופעל רק באישור או בקוד הפעלה.</Text>
+                ) : (
+                  <Text style={styles.soonNote}>הרכישה מתבצעת בהודעת WhatsApp · אין חיוב אוטומטי</Text>
+                )}
+                <Button title="יש לי קוד הפעלה" variant="soft" style={{ marginTop: space.md }} onPress={() => setCodeOpen(true)} />
+              </>
+            )}
 
             <Tap onPress={() => setCompare(!compare)} label="השוואת תוכניות" style={{ marginTop: space.lg, alignSelf: 'center' }}>
               <View style={{ alignItems: 'center' }}>
@@ -142,19 +187,25 @@ export default function Premium() {
             )}
 
             <Button title="המשך בחינם" variant="ghost" style={{ marginTop: space.xl }} onPress={() => goBack()} />
-            <T.Caption style={{ textAlign: 'center', marginTop: space.md }}>בשלב הפיתוח כל הפיצ׳רים פתוחים לבדיקה ללא תשלום. כפתור השדרוג לא מבצע רכישה.</T.Caption>
-            <T.Caption style={{ textAlign: 'center', marginTop: space.md }}>כל כלי הבסיס נשארים חינמיים. אין הבטחה לתוצאות.</T.Caption>
+            <T.Caption style={{ textAlign: 'center', marginTop: space.md }}>כל כלי הבסיס נשארים חינמיים. אין הבטחה לתוצאות. שירותי AI מסומנים ״בחיבור״ עד שיופעלו בפועל.</T.Caption>
+            <T.Caption style={{ textAlign: 'center', marginTop: 4 }}>מערכת ההרשאות כרגע מקומית במכשיר – מנגנון בדיקה, לא מנגנון מסחרי מאובטח.</T.Caption>
           </View>
         </ScrollView>
 
         <Sheet visible={!!info} onClose={() => setInfo(null)} title={info?.title}>
           <T.Body style={{ textAlign: 'center' }}>{info?.desc}</T.Body>
-          <Row style={{ justifyContent: 'center', marginTop: space.md }}><Badge text="Premium · בקרוב" /></Row>
+          <Row style={{ justifyContent: 'center', marginTop: space.md }}><Badge text="Premium" /></Row>
         </Sheet>
-        <Sheet visible={soon} onClose={() => setSoon(false)} title="Premium בקרוב">
-          <T.Body style={{ textAlign: 'center' }}>הרכישה עדיין לא זמינה. לא בוצע חיוב ולא נפתחה הרשאה.</T.Body>
-          <T.Muted style={{ textAlign: 'center', marginTop: 6 }}>בינתיים כל כלי הבסיס זמינים לך בחינם.</T.Muted>
-          <Button title="הבנתי" style={{ marginTop: space.lg }} onPress={() => setSoon(false)} />
+        <Sheet visible={confirm} onClose={() => setConfirm(false)} title="בקשת הפעלת Premium">
+          <T.Body style={{ textAlign: 'center' }}>שליחת ההודעה הבאה ב-WhatsApp היא בקשה להפעלת Premium. ההפעלה תתבצע לאחר אישור.</T.Body>
+          <View style={styles.msg}><Text style={styles.msgText} selectable>{message}</Text></View>
+          <T.Caption style={{ textAlign: 'center' }}>נפתח WhatsApp עם ההודעה מוכנה – צריך ללחוץ שם על שליחה.</T.Caption>
+          <Button title="פתח WhatsApp ושלח בקשה" icon="chevron" style={{ marginTop: space.md }} onPress={sendRequest} />
+          <Button title="ביטול" variant="ghost" onPress={() => setConfirm(false)} />
+        </Sheet>
+        <Sheet visible={codeOpen} onClose={() => setCodeOpen(false)} title="קוד הפעלה">
+          <Field label="קוד חד-פעמי (MP-XXXX-XXXX)" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
+          <Button title="הפעל" disabled={code.trim().length < 6} onPress={submitCode} style={{ marginTop: space.md }} />
         </Sheet>
       </View>
     </View>
@@ -162,6 +213,8 @@ export default function Premium() {
 }
 
 const styles = StyleSheet.create({
+  msg: { marginVertical: space.md, padding: 14, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: colors.border },
+  msgText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.text, textAlign: 'right' },
   root: { flex: 1, backgroundColor: colors.bgDeep, alignItems: 'center' },
   inner: { flex: 1, backgroundColor: '#080503', overflow: 'hidden' },
   topRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },

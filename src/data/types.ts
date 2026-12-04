@@ -144,7 +144,7 @@ export type ShabbatPlan = {
   appliedWeeks: string[]; // week-start keys already filled
 };
 
-export type ReminderType = 'alarm' | 'workout' | 'did_train' | 'daily' | 'plan_week' | 'shabbat_prep' | 'restaurant' | 'meal' | 'water' | 'sleep' | 'recovery';
+export type ReminderType = 'alarm' | 'workout' | 'did_train' | 'daily' | 'plan_week' | 'shabbat_prep' | 'restaurant' | 'meal' | 'water' | 'sleep' | 'recovery' | 'breakfast' | 'lunch' | 'dinner' | 'meal_prep' | 'shopping' | 'custom';
 export type Reminder = {
   id: string;
   type: ReminderType;
@@ -154,6 +154,12 @@ export type Reminder = {
   enabled: boolean;
   sound: string;
   notificationIds?: string[];
+  /** YYYY-MM-DD – no in-app reminder before this day */
+  startDate?: string;
+  /** in-app snooze: hidden until this timestamp */
+  snoozedUntil?: number;
+  /** last day it was marked done (YYYY-MM-DD) */
+  doneOn?: string;
 };
 
 export type Challenge = {
@@ -193,6 +199,8 @@ export type Profile = {
   proteinTarget: number | null;
   carbsTarget: number | null;
   fatTarget: number | null;
+  /** optional daily fibre target (g) – never invented, only what the user entered */
+  fiberTarget?: number | null;
   waterTargetMl: number;
   targetsSince?: string;
   /** adults choose whether to count calories at all (minors never get calorie targets) */

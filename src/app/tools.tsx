@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { LightScreen, LCard, Segmented, ls } from '@/components/light';
 import { Tap, toast } from '@/components/ui';
 import { Icon } from '@/components/Icon';
+import { useCan } from '@/components/Gate';
 import { Chips, Group, LInput, Note } from '@/components/forms';
 import { useApp, useAllFoods, tracksCalories } from '@/store/useApp';
 import { ACTIVITY_FACTORS, estimateMaintenance, bmiAdult, isAdult, nutrientsFor, gramsToPortions, fmt, defaultMacros } from '@/lib/nutrition';
@@ -23,6 +24,7 @@ export default function Tools() {
   const adult = isAdult(profile.age);
   const [tab, setTab] = useState<Tab>(adult ? 'body' : 'food');
   const bmi = bmiAdult(profile);
+  const calcOk = useCan('advancedCalc');
   return (
     <LightScreen title="מחשבונים וכלים" heroHeight={112} hero={
       <View style={{ alignItems: 'center', gap: 6 }} accessible accessibilityLabel={adult && bmi ? `BMI נוכחי ${bmi.value}` : 'כלים מותאמי גיל'}>
@@ -36,7 +38,15 @@ export default function Tools() {
           <Note text="מתחת לגיל 18 לא מוצגים סיווג BMI של מבוגרים ומחשבוני הגבלה קלורית. הערכת גדילה בגילים האלה נעשית לפי עקומות גדילה ובליווי איש מקצוע (רופא/ה או דיאטן/ית)." />
         </View>
       )}
-      {tab === 'body' && adult && <BodyCalc profile={profile} />}
+      {tab === 'body' && adult && (calcOk ? <BodyCalc profile={profile} /> : (
+        <Tap onPress={() => router.push('/premium')} label="מחשבונים מתקדמים – זמינים ב-Premium">
+          <LCard style={styles.link}>
+            <Icon name="crown" size={26} color={light.accent} />
+            <View style={{ flex: 1 }}><Text style={ls.bodyStrong}>BMI, BMR ו-TDEE – ב-Premium</Text><Text style={ls.muted}>מחשבון ערכים לפי כמות ומחשבון מנות זמינים לכולם.</Text></View>
+            <Icon name="chevronBack" size={18} color={light.text2} />
+          </LCard>
+        </Tap>
+      ))}
       {tab === 'food' && <FoodCalc />}
       {tab === 'portions' && <PortionCalc />}
 

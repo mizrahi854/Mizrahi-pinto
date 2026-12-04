@@ -14,11 +14,12 @@ import { WORKOUT_PRESETS } from '@/lib/workouts';
 import type { ShabbatPlan, WorkoutTemplate } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 const SUGGEST = ['חלה', 'דג', 'חמין', 'קוסקוס', 'אורז', 'קובה', 'סלט', 'עוף', 'בשר', 'תפוחי אדמה', 'קוגל', 'עוגת', 'קינוח'];
 
 /** Friday & Shabbat plan: meals (family/special dishes), weekend workouts, shopping list, weekly repeat, quiet Shabbat. */
-export default function Shabbat() {
+function ShabbatScreen() {
   const p = useLocalSearchParams<{ week?: string }>();
   const plan = useApp((s) => s.shabbat);
   const update = useApp((s) => s.updateShabbat);
@@ -167,3 +168,11 @@ const styles = StyleSheet.create({
   addBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: light.accentText, alignItems: 'center', justifyContent: 'center' },
   link: { fontFamily: fonts.semibold, fontSize: 15, color: light.accentText, paddingVertical: 10 },
 });
+
+export default function Shabbat() {
+  return (
+    <Gate feature="shabbat">
+      <ShabbatScreen />
+    </Gate>
+  );
+}

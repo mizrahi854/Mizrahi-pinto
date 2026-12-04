@@ -12,12 +12,13 @@ import { useLogTarget, useMeals } from '@/store/selectors';
 import { aiConnected, recognizeMeal } from '@/lib/ai';
 import { prettyDate } from '@/lib/dates';
 import { light, fonts, radius, space } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /**
  * Photograph a meal. The photo is attached to the meal in the diary. AI recognition runs only when the
  * service is connected; otherwise nothing is "recognised" and the user continues with description/search.
  */
-export default function MealPhoto() {
+function MealPhotoScreen() {
   const target = useLogTarget();
   const meals = useMeals();
   const setMealMeta = useApp((s) => s.setMealMeta);
@@ -97,3 +98,11 @@ const styles = StyleSheet.create({
   big: { minHeight: 58, borderRadius: radius.lg, borderWidth: 1.5, borderColor: 'rgba(194,65,12,0.35)', backgroundColor: light.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
   bigText: { fontFamily: fonts.bold, fontSize: 16, color: light.accentText, textAlign: 'center' },
 });
+
+export default function MealPhoto() {
+  return (
+    <Gate feature="foodPhoto">
+      <MealPhotoScreen />
+    </Gate>
+  );
+}

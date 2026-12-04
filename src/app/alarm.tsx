@@ -11,6 +11,7 @@ import type { Reminder, ReminderType } from '@/data/types';
 import { getPermission, requestPermission, scheduleReminder, cancelReminder, PermState, notificationsSupported } from '@/lib/notifications';
 import { DAY_SHORT, uid } from '@/lib/dates';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 const TYPES: { t: ReminderType; l: string; icon: IconName; title: string; time: string; days: number[] }[] = [
   { t: 'workout', l: 'אימון הבא', icon: 'dumbbell', title: 'תזכורת לאימון', time: '05:00', days: [0, 2, 4] },
@@ -21,6 +22,13 @@ const TYPES: { t: ReminderType; l: string; icon: IconName; title: string; time: 
   { t: 'shabbat_prep', l: 'הכנה לשבת', icon: 'star', title: 'הכנת תוכנית שישי-שבת', time: '18:00', days: [4] },
   { t: 'restaurant', l: 'מסעדה', icon: 'food', title: 'יציאה למסעדה', time: '18:30', days: [4] },
   { t: 'alarm', l: 'השכמה', icon: 'alarm', title: 'השכמה', time: '05:00', days: [0, 1, 2, 3, 4] },
+  { t: 'breakfast', l: 'ארוחת בוקר', icon: 'bowl', title: 'ארוחת בוקר', time: '08:00', days: [0, 1, 2, 3, 4, 5, 6] },
+  { t: 'lunch', l: 'ארוחת צהריים', icon: 'bowl', title: 'ארוחת צהריים', time: '13:00', days: [0, 1, 2, 3, 4, 5, 6] },
+  { t: 'dinner', l: 'ארוחת ערב', icon: 'bowl', title: 'ארוחת ערב', time: '19:30', days: [0, 1, 2, 3, 4, 5, 6] },
+  { t: 'meal_prep', l: 'הכנת אוכל', icon: 'cloche', title: 'הכנת אוכל מראש', time: '17:00', days: [5] },
+  { t: 'water', l: 'שתיית מים', icon: 'drop', title: 'שתיית מים', time: '11:00', days: [0, 1, 2, 3, 4, 5, 6] },
+  { t: 'shopping', l: 'קניות', icon: 'cart', title: 'קניות', time: '10:00', days: [4] },
+  { t: 'custom', l: 'אישית', icon: 'star', title: 'תזכורת אישית', time: '09:00', days: [0, 1, 2, 3, 4, 5, 6] },
 ];
 const LEGACY: Partial<Record<ReminderType, IconName>> = { water: 'drop', sleep: 'moon', recovery: 'body' };
 const SOUNDS = [['default', 'ברירת מחדל'], ['soft', 'עדין'], ['none', 'ללא צליל']] as const;
@@ -28,7 +36,7 @@ const SOUNDS = [['default', 'ברירת מחדל'], ['soft', 'עדין'], ['none
 const inQuiet = (t: string, a: string, b: string) => (a <= b ? t >= a && t < b : t >= a || t < b);
 
 /** Reminders & alarm: next workout, daily, "did you train?", week planning, Shabbat prep, restaurant, meals. */
-export default function Alarm() {
+function AlarmScreen() {
   const reminders = useApp((s) => s.reminders);
   const upsert = useApp((s) => s.upsertReminder);
   const del = useApp((s) => s.deleteReminder);
@@ -146,3 +154,10 @@ export default function Alarm() {
   );
 }
 
+export default function Alarm() {
+  return (
+    <Gate feature="reminders">
+      <AlarmScreen />
+    </Gate>
+  );
+}

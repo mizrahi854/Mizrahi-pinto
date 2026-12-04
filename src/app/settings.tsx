@@ -8,6 +8,7 @@ import { signOut, deleteAccount, supabaseConfigured } from '@/lib/auth';
 import { getPermission, requestPermission, PermState } from '@/lib/notifications';
 import { useCameraPermissions } from 'expo-camera';
 import { colors, space } from '@/theme/tokens';
+import { usePremiumStatus } from '@/components/Gate';
 
 /** 54 Settings & privacy */
 export default function Settings() {
@@ -18,6 +19,8 @@ export default function Settings() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [typed, setTyped] = useState('');
   useEffect(() => { getPermission().then(setPerm); }, []);
+  const pstatus = usePremiumStatus();
+  const [taps, setTaps] = useState(0);
 
   const exportData = async () => {
     const { hydrated, ...rest } = useApp.getState() as any;
@@ -31,7 +34,17 @@ export default function Settings() {
 
   return (
     <Screen title="הגדרות ופרטיות">
-      <Section title="פרופיל" style={{ marginTop: 0 }}>
+      <Section title="המנוי שלי" style={{ marginTop: 0 }}>
+        <ListItem icon="crown" title={{ BASIC: 'BASIC · חינם', PREMIUM_PENDING: 'בקשת Premium ממתינה לאישור', PREMIUM_ACTIVE: 'PREMIUM פעיל' }[pstatus]} subtitle={pstatus === 'PREMIUM_ACTIVE' ? 'כל הפיצ׳רים פתוחים' : 'פרטים, השוואה והפעלה'} onPress={() => router.push('/premium')} />
+        <ListItem icon="lock" title="הרשאות מקומיות" subtitle="מנגנון בדיקה מקומי – לא מנגנון מסחרי מאובטח" onPress={() => { const n = taps + 1; setTaps(n); if (n >= 5) { setTaps(0); router.push('/admin-premium'); } }} />
+      </Section>
+
+      <Section title="הנתונים והיעדים שלי">
+        <ListItem icon="user" title="הנתונים והיעדים שלי" subtitle="גיל, גובה, משקל, פעילות, יעדים ותוכניות" onPress={() => router.push('/my-data')} />
+        <ListItem icon="bell" title="ההתראות שלי" subtitle="קטגוריות, מצבים, שעות שקטות ושבת" onPress={() => router.push('/notif-settings')} />
+      </Section>
+
+      <Section title="פרופיל">
         <Field label="שם" value={profile.name} onChangeText={(name) => updateProfile({ name })} />
         <Row style={{ marginBottom: space.md }}><T.Muted>שפה</T.Muted><Chip label="עברית" active={profile.language === 'he'} onPress={() => updateProfile({ language: 'he' })} /><Chip label="English (בקרוב)" active={false} onPress={() => toast('אנגלית תתווסף בהמשך')} /></Row>
         <Row><T.Muted>יחידות</T.Muted><Chip label="מטרי (ק״ג, ס״מ, מ״ל)" active /></Row>

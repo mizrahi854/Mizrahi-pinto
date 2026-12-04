@@ -12,6 +12,7 @@ import { useAuthListener } from '@/lib/auth';
 import { startSync, pullOnLogin } from '@/lib/sync';
 import { useApp } from '@/store/useApp';
 import { loadCatalog } from '@/lib/catalog';
+import { useWebNotifier } from '@/lib/webNotifier';
 
 if (Platform.OS !== 'web') {
   I18nManager.allowRTL(true);
@@ -25,6 +26,7 @@ if (Platform.OS !== 'web') {
 export default function RootLayout() {
   const [loaded] = useFonts({ Heebo_300Light, Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold, Heebo_700Bold });
   useAuthListener();
+  useWebNotifier();
   const sessionMode = useApp((s) => s.session?.mode);
   const hydrated = useApp((s) => s.hydrated);
   useEffect(() => {

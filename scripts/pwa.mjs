@@ -69,6 +69,22 @@ const PRECACHE = ${JSON.stringify(files)}.map((f) => BASE + f);
 // a single failed file must not keep users on an old version: cache what we can, then activate
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'mp-img' && k !== 'mp-assets' && k.startsWith('mp-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// Notifications: tapping one opens/focuses the app at the deep link. The 'push' handler is ready for a future
+// server (Web Push needs VAPID keys + a sender, neither of which lives in this public repo); without one it never fires.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const path = (e.notification.data && e.notification.data.url) || '/';
+  const target = BASE + (path.startsWith('/') ? path : '/' + path);
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) { if ('navigate' in c) c.navigate(target).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(target);
+  }));
+});
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'MIZRAHI PINTO', { body: d.body || '', icon: BASE + '/icon-192.png', data: { url: d.url || '/' }, dir: 'rtl', lang: 'he' }));
+});
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;

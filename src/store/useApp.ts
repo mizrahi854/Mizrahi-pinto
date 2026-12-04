@@ -14,6 +14,8 @@ import { dateKey, nowTime, uid, weekOf, addDays } from '@/lib/dates';
 import { defaultProfile, defaultSettings, defaultShabbat, SHABBAT_MEALS, migrateState, type AppSettings } from './defaults';
 export { defaultProfile, defaultSettings, defaultShabbat, SHABBAT_MEALS, tracksCalories, migrateState, type AppSettings } from './defaults';
 import { fromTemplate, copyWeek } from '@/lib/workouts';
+import { defaultNotifPrefs, type NotifPrefs } from '@/lib/notifRules';
+import { defaultPremium, markRequested, activate, revoke, addCode, redeemCode, type PremiumState, type PremiumSource, type RedeemResult } from '@/lib/premium';
 import { nutrientsFor, sumNutrients } from '@/lib/nutrition';
 
 export const DEFAULT_MEALS: { key: MealKey; label: string; icon: 'bowl' | 'food' | 'moon' | 'star' }[] = [
@@ -26,6 +28,9 @@ export const DEFAULT_MEALS: { key: MealKey; label: string; icon: 'bowl' | 'food'
 /** One measurement day (any field optional). */
 export type Measurement = { date: string; weightKg?: number; waistCm?: number; heightCm?: number; note?: string };
 
+export type NotifHistoryItem = { id: string; cat: string; title: string; sub: string; href: any; at: number };
+export type NotifState = { read: Record<string, number>; dismissed: Record<string, number>; snoozed: Record<string, number>; history: NotifHistoryItem[] };
+export const defaultNotifState: NotifState = { read: {}, dismissed: {}, snoozed: {}, history: [] };
 export type Session = { mode: 'supabase' | 'local'; userId: string; email?: string; emailConfirmed?: boolean } | null;
 
 type State = {
@@ -71,6 +76,23 @@ type State = {
   challenges: Challenge[];
   reports: { foodId?: string; text: string; at: number }[];
   notificationsSeen: number;
+  premium: PremiumState;
+  notifPrefs: NotifPrefs;
+  notifState: NotifState;
+  notifPerm: { status: 'unknown' | 'granted' | 'denied'; askedAt?: number };
+  setNotifPrefs: (p: Partial<NotifPrefs>) => void;
+  setNotifPerm: (status: 'unknown' | 'granted' | 'denied') => void;
+  markNotifsRead: (ids: string[]) => void;
+  dismissNotif: (id: string) => void;
+  recordNotifHistory: (items: NotifHistoryItem[]) => void;
+  snoozeNotif: (id: string, ms: number) => void;
+  requestPremium: (message: string) => void;
+  activatePremium: (o: { source: PremiumSource; days?: number | null; expiresAt?: string | null }) => void;
+  revokePremium: () => void;
+  setDevUnlock: (v: boolean) => void;
+  createActivationCode: (days: number | null) => string;
+  deleteActivationCode: (code: string) => void;
+  redeemActivationCode: (code: string) => RedeemResult;
   settings: AppSettings;
   updateSettings: (p: Partial<AppSettings>) => void;
 
@@ -203,6 +225,10 @@ const initialData = {
   challenges: [] as Challenge[],
   reports: [],
   notificationsSeen: 0,
+  premium: defaultPremium,
+  notifPrefs: defaultNotifPrefs,
+  notifState: defaultNotifState,
+  notifPerm: { status: 'unknown' as const },
   settings: defaultSettings,
 };
 
@@ -580,11 +606,38 @@ export const useApp = create<State>()(
 
       updateSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
       markNotificationsSeen: () => set({ notificationsSeen: Date.now() }),
+      setNotifPrefs: (p) => set((s) => ({ notifPrefs: { ...(s.notifPrefs ?? defaultNotifPrefs), ...p } })),
+      setNotifPerm: (status) => set((s) => ({ notifPerm: { status, askedAt: status === 'unknown' ? s.notifPerm?.askedAt : Date.now() } })),
+      markNotifsRead: (ids) => set((s) => { const st = s.notifState ?? defaultNotifState; const now = Date.now(); const read = { ...st.read }; for (const id of ids) read[id] ??= now; return { notifState: { ...st, read } }; }),
+      dismissNotif: (id) => set((s) => { const st = s.notifState ?? defaultNotifState; return { notifState: { ...st, dismissed: { ...st.dismissed, [id]: Date.now() } } }; }),
+      snoozeNotif: (id, ms) => set((s) => { const st = s.notifState ?? defaultNotifState; return { notifState: { ...st, snoozed: { ...st.snoozed, [id]: Date.now() + ms } } }; }),
+      recordNotifHistory: (items) => set((s) => {
+        const st = s.notifState ?? defaultNotifState;
+        const known = new Set(st.history.map((h) => h.id));
+        const add = items.filter((i) => !known.has(i.id));
+        if (!add.length) return {};
+        return { notifState: { ...st, history: [...add, ...st.history].slice(0, 100) } };
+      }),
+      requestPremium: (message) => set((s) => ({ premium: markRequested(s.premium ?? defaultPremium, message) })),
+      activatePremium: (o) => set((s) => ({ premium: activate(s.premium ?? defaultPremium, o) })),
+      revokePremium: () => set((s) => ({ premium: revoke(s.premium ?? defaultPremium) })),
+      setDevUnlock: (v) => set((s) => ({ premium: { ...(s.premium ?? defaultPremium), devUnlock: v } })),
+      createActivationCode: (days) => {
+        const r = addCode(get().premium ?? defaultPremium, days);
+        set({ premium: r.state });
+        return r.code;
+      },
+      deleteActivationCode: (code) => set((s) => ({ premium: { ...(s.premium ?? defaultPremium), codes: (s.premium ?? defaultPremium).codes.filter((c) => c.code !== code) } })),
+      redeemActivationCode: (code) => {
+        const r = redeemCode(get().premium ?? defaultPremium, code);
+        if (r.ok) set({ premium: r.state });
+        return r;
+      },
       resetAll: () => set({ ...initialData }),
     }),
     {
       name: 'mizrahi-pinto-v1',
-      version: 3,
+      version: 4,
       migrate: (persisted: any, version) => migrateState(persisted, version),
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, logCtx, ...rest }) => rest as any,

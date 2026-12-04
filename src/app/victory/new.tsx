@@ -5,12 +5,13 @@ import { Screen, Field, Button, Chip, Row, T, Stepper, IconButton, Card, toast }
 import { useApp } from '@/store/useApp';
 import { addDays, dateKey, prettyDate, uid } from '@/lib/dates';
 import { space } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 const WORKOUT_TASK = 'להשלים את האימון המתוכנן';
 const SUGGESTED = [WORKOUT_TASK, 'הליכה 30 דקות', 'לתעד את שגרת היום', 'לשתות 2.5 ליטר', 'לישון 7 שעות', '10 דקות מתיחות', 'לקום בזמן'];
 
 /** Create a challenge – consistency, habits, rest and activity (never food restriction or body comparison). */
-export default function NewChallenge() {
+function NewChallengeScreen() {
   const upsert = useApp((s) => s.upsertChallenge);
   const [name, setName] = useState('ימים לניצחון על אליאן');
   const [days, setDays] = useState(30);
@@ -49,5 +50,13 @@ export default function NewChallenge() {
         <IconButton icon="plus" label="הוספת משימה" active onPress={() => { if (custom.trim()) { setTasks([...tasks, custom.trim()]); setCustom(''); } }} />
       </Row>
     </Screen>
+  );
+}
+
+export default function NewChallenge() {
+  return (
+    <Gate feature="challenges">
+      <NewChallengeScreen />
+    </Gate>
   );
 }

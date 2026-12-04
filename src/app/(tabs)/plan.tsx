@@ -18,11 +18,12 @@ import { isAdult } from '@/lib/nutrition';
 import type { PlannedWorkout, PlanEvent } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 const EVENT_ICON: Record<PlanEvent['type'], IconName> = { family: 'user', restaurant: 'food', special: 'star' };
 
 /** Weekly plan (Sunday → Saturday): workouts, rest days, planned meals, events, Shabbat, plan vs actual. */
-export default function Plan() {
+function PlanScreen() {
   const [anchor, setAnchor] = useState(dateKey());
   const week = useWeek(anchor);
   const today = dateKey();
@@ -339,3 +340,11 @@ const styles = StyleSheet.create({
   flexDay: { flex: 1, color: '#fff', fontFamily: fonts.semibold, fontSize: 16 },
   flexInput: { width: 120, minHeight: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)', color: '#fff', fontFamily: fonts.semibold, fontSize: 17, textAlign: 'center' },
 });
+
+export default function Plan() {
+  return (
+    <Gate feature="weeklyPlanner" back={false}>
+      <PlanScreen />
+    </Gate>
+  );
+}

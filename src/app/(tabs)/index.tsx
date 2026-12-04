@@ -18,7 +18,7 @@ import { challengeStats } from '@/lib/challenge';
 import { MEAL_PHOTO, ANATOMY } from '@/data/media';
 import { whenLabel, MUSCLE_LABELS } from '@/lib/workouts';
 import { restaurantLabel } from '@/lib/restaurants';
-import { useInbox } from '@/lib/inbox';
+import { useUnreadCount } from '@/lib/inbox';
 import { haptic } from '@/lib/haptics';
 import type { PlannedWorkout } from '@/data/types';
 
@@ -43,7 +43,7 @@ export default function Home() {
   const complete = useApp((st) => st.completeWorkout);
   const reopen = useApp((st) => st.reopenWorkout);
   const { next, missed } = useNextWorkout();
-  const inbox = useInbox();
+  const unread = useUnreadCount();
   const [resched, setResched] = useState<PlannedWorkout | null>(null);
 
   const t = day.target;
@@ -85,7 +85,7 @@ export default function Home() {
               <LogoMark size={46} />
               <Text style={s.logoText}>MIZRAHI{'\n'}FITNESS</Text>
             </View>
-            <GlassIcon icon="bell" label={`התראות${inbox.length ? `, ${inbox.length} חדשות` : ''}`} dot={inbox.length > 0} onPress={() => router.push('/notifications')} />
+            <GlassIcon icon="bell" label={`התראות${unread ? `, ${unread} שלא נקראו` : ''}`} count={unread} onPress={() => router.push('/notifications')} />
           </View>
 
           <View style={s.greet}>
@@ -107,6 +107,7 @@ export default function Home() {
                         <MacroLine icon="food" title="חלבון" v={day.totals.protein} t={t.proteinTarget} />
                         <MacroLine icon="wheat" title="פחמימות" v={day.totals.carbs} t={t.carbsTarget} />
                         <MacroLine icon="drop" title="שומנים" v={day.totals.fat} t={t.fatTarget} />
+                        {(profile.fiberTarget != null || day.totals.fiber > 0) && <MacroLine icon="wheat" title="סיבים" v={day.totals.fiber} t={profile.fiberTarget ?? null} />}
                       </>
                     ) : (
                       <>

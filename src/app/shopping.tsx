@@ -4,9 +4,10 @@ import { Screen, Row, T, Tap, IconButton, Field, Button, Empty } from '@/compone
 import { Icon } from '@/components/Icon';
 import { useApp } from '@/store/useApp';
 import { colors, radius, space, type } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /** 34 Shopping list */
-export default function Shopping() {
+function ShoppingScreen() {
   const items = useApp((s) => s.shopping);
   const toggle = useApp((s) => s.toggleShopping);
   const remove = useApp((s) => s.removeShopping);
@@ -37,5 +38,13 @@ export default function Shopping() {
       </View>
       {items.some((i) => i.checked) && <Button title="ניקוי פריטים שנרכשו" variant="ghost" onPress={clear} />}
     </Screen>
+  );
+}
+
+export default function Shopping() {
+  return (
+    <Gate feature="shopping">
+      <ShoppingScreen />
+    </Gate>
   );
 }

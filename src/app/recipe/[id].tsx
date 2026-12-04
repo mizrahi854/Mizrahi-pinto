@@ -13,9 +13,10 @@ import { dateKey } from '@/lib/dates';
 import { isMinor, fmt } from '@/lib/nutrition';
 import { colors, fonts, space, type } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 /** 33 Recipe details */
-export default function RecipeDetail() {
+function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = recipeById(id ?? '');
   const addEntry = useApp((s) => s.addEntry);
@@ -84,4 +85,12 @@ export default function RecipeDetail() {
 
 function V({ l, v }: { l: string; v: number }) {
   return <View style={{ alignItems: 'center' }}><Text style={[type.value, { color: colors.text, fontSize: 17 }]}>{fmt(v)}</Text><T.Caption>{l}</T.Caption></View>;
+}
+
+export default function RecipeDetail() {
+  return (
+    <Gate feature="recipes">
+      <RecipeDetailScreen />
+    </Gate>
+  );
 }

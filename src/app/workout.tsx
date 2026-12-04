@@ -12,11 +12,12 @@ import { goBack } from '@/lib/nav';
 import type { MuscleGroup } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { Gate } from '@/components/Gate';
 
 const DURATIONS = [30, 45, 60, 75, 90];
 
 /** Add / edit one workout: name, muscle groups, day, time, optional duration & notes, status. */
-export default function WorkoutEdit() {
+function WorkoutEditScreen() {
   const p = useLocalSearchParams<{ id?: string; date?: string }>();
   const existing = useApp((s) => s.workouts.find((w) => w.id === p.id));
   const upsert = useApp((s) => s.upsertWorkout);
@@ -114,3 +115,11 @@ const styles = StyleSheet.create({
   actText: { fontFamily: fonts.semibold, fontSize: 14.5, color: light.text },
   link: { textAlign: 'center', fontFamily: fonts.semibold, fontSize: 15, color: light.accentText, padding: 14, marginTop: space.md },
 });
+
+export default function WorkoutEdit() {
+  return (
+    <Gate feature="workoutPlan">
+      <WorkoutEditScreen />
+    </Gate>
+  );
+}

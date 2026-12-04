@@ -2,6 +2,7 @@ import type { Profile, ShabbatPlan, PlannedWorkout, WorkoutTemplate, PlannedMeal
 import { RECIPES } from '../data/recipes';
 import { isAdult, isMinor } from '../lib/nutrition';
 import { uid } from '../lib/dates';
+import { defaultPremium } from '../lib/premium';
 
 export const defaultProfile: Profile = {
   name: '', age: null, language: 'he', goals: [], experience: 'beginner', equipment: [], workoutsPerWeek: 3, trainingDays: [0, 2, 4],
@@ -40,6 +41,8 @@ const LEGACY_PLAN_NAMES: Record<string, Pick<PlannedWorkout, 'name' | 'muscles'>
  *  schedule to the simple workout model; convert the recipe meal-plan to planned meals. */
 export function migrateState(st: any, version: number) {
   if (!st) return st;
+  // v4: Premium entitlement. Existing users start as BASIC; nothing they created is removed.
+  if (version >= 2 && version < 4 && !st.premium) st = { ...st, premium: defaultPremium };
   if (version >= 2) {
     // v3: calories are the default view – turn counting on for everyone who is not a minor
     if (version < 3 && st.profile && !isMinor(st.profile.age)) st = { ...st, profile: { ...st.profile, trackCalories: true } };
@@ -70,6 +73,6 @@ export function migrateState(st: any, version: number) {
     // a "complete the planned workout" task now ticks itself when a workout is completed
     challenges: (st.challenges ?? []).map((c: any) => ({ ...c, tasks: (c.tasks ?? []).map((t: any) => (/אימון/.test(t.title ?? '') && !t.auto ? { ...t, auto: 'workout' } : t)) })),
     workouts, template, templateAuto: true, filledWeeks: [], plannedMeals,
-    events: [], shabbat: defaultShabbat, restaurants: [], dishes: [], drafts: {},
+    events: [], shabbat: defaultShabbat, restaurants: [], dishes: [], drafts: {}, premium: defaultPremium,
   };
 }

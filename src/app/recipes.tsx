@@ -8,9 +8,10 @@ import { RECIPES } from '@/data/recipes';
 import { recipeNutrients } from '@/lib/recipes';
 import { isMinor } from '@/lib/nutrition';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /** 32 Meal recommendations & recipes (filtered by allergies, prefs, prep time) */
-export default function Recipes() {
+function RecipesScreen() {
   const profile = useApp((s) => s.profile);
   const adult = !isMinor(profile.age);
   const [meal, setMeal] = useState<'all' | 'breakfast' | 'lunch' | 'dinner' | 'snack'>('all');
@@ -48,5 +49,13 @@ export default function Recipes() {
       })}
       <T.Caption style={{ textAlign: 'center' }}>ערכי המתכונים מחושבים מערכי הייחוס של הרכיבים ואינם מאומתים.</T.Caption>
     </Screen>
+  );
+}
+
+export default function Recipes() {
+  return (
+    <Gate feature="recipes">
+      <RecipesScreen />
+    </Gate>
   );
 }

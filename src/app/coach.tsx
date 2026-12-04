@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Screen, Card, Row, T, Badge, IconButton, Button, Chip } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /**
  * 50 AI coach – Premium, NOT connected. No API key in the app; future calls go through a server
@@ -15,7 +16,7 @@ const SAMPLE = [
   { me: false, text: 'הצעה לרישום: לחם מלא 2 פרוסות (60 ג׳), קוטג׳ 5% (100 ג׳), עגבנייה (120 ג׳). לתקן כמויות לפני שמירה?' },
 ];
 
-export default function Coach() {
+function CoachScreen() {
   const [text, setText] = useState('');
   const [note, setNote] = useState(false);
   return (
@@ -55,3 +56,11 @@ const styles = StyleSheet.create({
   bot: { alignSelf: 'flex-end', backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border, borderBottomEndRadius: 4 },
   input: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingStart: 16, paddingEnd: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: 'rgba(255,255,255,0.05)' },
 });
+
+export default function Coach() {
+  return (
+    <Gate feature="coach">
+      <CoachScreen />
+    </Gate>
+  );
+}

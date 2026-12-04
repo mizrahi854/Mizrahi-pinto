@@ -7,9 +7,10 @@ import { Icon } from '@/components/Icon';
 import { useApp } from '@/store/useApp';
 import { challengeStats } from '@/lib/challenge';
 import { fonts, space } from '@/theme/tokens';
+import { Gate } from '@/components/Gate';
 
 /** 44 Road to Victory – list */
-export default function Victory() {
+function VictoryScreen() {
   const challenges = useApp((s) => s.challenges);
   const active = challenges.filter((c) => !c.finished);
   const first = active[0];
@@ -35,5 +36,13 @@ export default function Victory() {
       <T.Caption style={{ marginTop: space.md, textAlign: 'center' }}>התחרות מבוססת על התמדה, פעילות והרגלים – לא על משקל, אוכל או השוואת גוף. יום חסר לא נענש.</T.Caption>
       <View style={{ height: space.lg }} />
     </HeroScreen>
+  );
+}
+
+export default function Victory() {
+  return (
+    <Gate feature="challenges">
+      <VictoryScreen />
+    </Gate>
   );
 }

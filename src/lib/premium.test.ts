@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { defaultPremium, hasPremium, can, effectiveStatus, markRequested, activate, revoke, addCode, redeemCode, whatsappUrl, buildRequestMessage, FEATURE_INFO } from './premium';
+
+test('BASIC has no premium access, every feature is mapped to a permission', () => {
+  assert.equal(hasPremium(defaultPremium, '2026-12-04'), false);
+  for (const f of Object.keys(FEATURE_INFO) as (keyof typeof FEATURE_INFO)[]) assert.equal(can(defaultPremium, f, '2026-12-04'), false);
+});
+
+test('opening WhatsApp only makes the request PENDING – never active', () => {
+  const p = markRequested(defaultPremium, 'x', 1);
+  assert.equal(p.status, 'PREMIUM_PENDING');
+  assert.equal(hasPremium(p, '2026-12-04'), false);
+});
+
+test('admin activation, expiry and revoke keep the request history', () => {
+  let p = markRequested(defaultPremium, 'x', 1);
+  p = activate(p, { source: 'admin', days: 30 }, 2, '2026-12-04');
+  assert.equal(p.expiresAt, '2027-01-03');
+  assert.equal(hasPremium(p, '2027-01-03'), true);
+  assert.equal(hasPremium(p, '2027-01-04'), false);
+  assert.equal(effectiveStatus(p, '2027-01-04'), 'BASIC');
+  p = revoke(p);
+  assert.equal(p.status, 'BASIC');
+  assert.equal(p.requests.length, 1);
+});
+
+test('active users stay active when they request again', () => {
+  const p = markRequested(activate(defaultPremium, { source: 'admin' }), 'again', 5);
+  assert.equal(p.status, 'PREMIUM_ACTIVE');
+});
+
+test('one-time code works once, is case/dash tolerant, and rejects unknown codes', () => {
+  const { state, code } = addCode(defaultPremium, 7, 1);
+  const bad = redeemCode(state, 'MP-0000-0000');
+  assert.deepEqual(bad.ok, false);
+  const ok = redeemCode(state, code.toLowerCase().replace(/-/g, ' '), 2, '2026-12-04');
+  assert.equal(ok.ok, true);
+  if (!ok.ok) return;
+  assert.equal(ok.state.status, 'PREMIUM_ACTIVE');
+  assert.equal(ok.state.expiresAt, '2026-12-11');
+  const again = redeemCode(ok.state, code);
+  assert.deepEqual(again, { ok: false, reason: 'used' });
+});
+
+test('local test unlock opens everything', () => {
+  assert.equal(hasPremium({ ...defaultPremium, devUnlock: true }, '2026-12-04'), true);
+});
+
+test('WhatsApp link: international number, URL-encoded Hebrew text', () => {
+  const msg = buildRequestMessage('דני');
+  const url = whatsappUrl(msg);
+  assert.ok(url.startsWith('https://wa.me/972505120820?text='));
+  assert.equal(decodeURIComponent(url.split('text=')[1]!), msg);
+  assert.ok(msg.includes('דני'));
+  assert.ok(!url.includes(' ') && !url.includes('\n'));
+});
+
+import { progressFor } from './progress';
+test('progress metrics ignore weight and food quantity', () => {
+  const w = (date: string, status: 'done' | 'planned' | 'skipped', extra = {}) => ({ id: date, date, time: null, name: 'x', muscles: [], status, ...extra }) as any;
+  const p = progressFor(7, '2026-12-04', [w('2026-12-01', 'done', { durationMin: 90 }), w('2026-12-02', 'skipped'), w('2026-12-03', 'planned', { rest: true }), w('2026-12-05', 'planned')], [{ date: '2026-12-01' } as any, { date: '2026-12-01' } as any, { date: '2026-12-02' } as any], []);
+  assert.equal(p.workoutsDone, 1);
+  assert.equal(p.consistency, 50);
+  assert.equal(p.activeHours, 1.5);
+  assert.equal(p.restDays, 1);
+  assert.equal(p.daysLogged, 2);
+});
+
+import { catEnabled, defaultNotifPrefs, inQuietHours, inShabbat, canDeliverNow, dedupe, daySummaryText, FORBIDDEN_PHRASES } from './notifRules';
+test('notification categories: basic plan gets essentials only; modes behave', () => {
+  assert.equal(catEnabled(defaultNotifPrefs, 'workout', false), false);
+  assert.equal(catEnabled(defaultNotifPrefs, 'log_food', false), true);
+  assert.equal(catEnabled(defaultNotifPrefs, 'workout', true), true);
+  assert.equal(catEnabled({ ...defaultNotifPrefs, mode: 'basic' }, 'workout', true), false);
+  assert.equal(catEnabled({ ...defaultNotifPrefs, mode: 'custom', custom: { water: false } }, 'water', true), false);
+  assert.equal(catEnabled({ ...defaultNotifPrefs, mode: 'custom', custom: { water: false } }, 'workout', true), true);
+});
+test('quiet hours wrap midnight, Shabbat window, delivery gate, dedupe', () => {
+  assert.equal(inQuietHours('23:30', '22:00', '07:00'), true);
+  assert.equal(inQuietHours('06:59', '22:00', '07:00'), true);
+  assert.equal(inQuietHours('07:00', '22:00', '07:00'), false);
+  assert.equal(inShabbat(5, '15:59'), false);
+  assert.equal(inShabbat(5, '16:00'), true);
+  assert.equal(inShabbat(6, '19:59'), true);
+  assert.equal(inShabbat(6, '20:00'), false);
+  const ctx = { day: 6, hhmm: '10:00', quietEnabled: false, quietStart: '22:00', quietEnd: '07:00', muted: false };
+  assert.equal(canDeliverNow(defaultNotifPrefs, ctx), false);
+  assert.equal(canDeliverNow({ ...defaultNotifPrefs, shabbat: false }, ctx), true);
+  assert.equal(canDeliverNow({ ...defaultNotifPrefs, shabbat: false }, { ...ctx, muted: true }), false);
+  assert.equal(dedupe([{ id: 'a' }, { id: 'b' }, { id: 'a' }]).length, 2);
+});
+test('summary copy is neutral', () => {
+  const t = daySummaryText({ kcal: 1980, target: 2000, workoutsDone: 1, numeric: true });
+  for (const f of FORBIDDEN_PHRASES) assert.ok(!t.includes(f));
+  assert.ok(t.includes('1,980') || t.includes('1980'));
+  assert.ok(!daySummaryText({ kcal: 1980, target: 2000, workoutsDone: 0, numeric: false }).includes('1980'));
+});
