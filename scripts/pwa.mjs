@@ -69,8 +69,8 @@ const PRECACHE = ${JSON.stringify(files)}.map((f) => BASE + f);
 // a single failed file must not keep users on an old version: cache what we can, then activate
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'mp-img' && k !== 'mp-assets' && k.startsWith('mp-')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-// Notifications: tapping one opens/focuses the app at the deep link. The 'push' handler is ready for a future
-// server (Web Push needs VAPID keys + a sender, neither of which lives in this public repo); without one it never fires.
+// Notifications: tapping one opens/focuses the app at the deep link. 'push' receives Web Push messages sent by the
+// pinto-push server function (VAPID keys live only on the server), so reminders arrive even when the app is closed.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const path = (e.notification.data && e.notification.data.url) || '/';
@@ -83,7 +83,7 @@ self.addEventListener('notificationclick', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'MIZRAHI PINTO', { body: d.body || '', icon: BASE + '/icon-192.png', data: { url: d.url || '/' }, dir: 'rtl', lang: 'he' }));
+  e.waitUntil(self.registration.showNotification(d.title || 'MIZRAHI PINTO', { body: d.body || '', icon: BASE + '/icon-192.png', badge: BASE + '/icon-192.png', tag: d.tag || undefined, data: { url: d.url || '/' }, dir: 'rtl', lang: 'he' }));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;

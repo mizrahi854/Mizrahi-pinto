@@ -20,6 +20,8 @@ import { totalsOf } from '@/lib/engine';
 import type { PlannedMeal } from '@/data/types';
 import { light, fonts, radius, space } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
+import { useCan } from '@/components/Gate';
+import { ONBOARDING_MENU_ID } from '@/lib/menuPlan';
 
 /**
  * Food diary (tab). Top: selected date, day switching, calendar, the day's summary (calories & macros only for
@@ -29,7 +31,10 @@ export default function Diary() {
   const params = useLocalSearchParams<{ date?: string }>();
   const [date, setDate] = useState(params.date ?? dateKey());
   React.useEffect(() => { if (params.date) setDate(params.date); }, [params.date]);
-  const day = useDay(date);
+  const rawDay = useDay(date);
+  const canPlan = useCan('nutritionPlan');
+  // the plan built in the questionnaire stays locked on BASIC (it is kept, and opens when Premium is activated)
+  const day = useMemo(() => (canPlan ? rawDay : { ...rawDay, planned: rawDay.planned.filter((x) => x.programId !== ONBOARDING_MENU_ID) }), [rawDay, canPlan]);
   const meals = useMeals();
   const entries = useApp((s) => s.entries);
   const mealMeta = useApp((s) => s.mealMeta);

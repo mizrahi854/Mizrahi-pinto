@@ -8,6 +8,7 @@ import { useCan } from '@/components/Gate';
 import { NOTIF_CATS, catEnabled, defaultNotifPrefs, type NotifMode } from '@/lib/notifRules';
 import { getPermission, requestPermission, webNotificationsAvailable, type PermState } from '@/lib/notifications';
 import { space } from '@/theme/tokens';
+import { pushSupport, subscribePush, sendTestPush, pushReasonText } from '@/lib/webPush';
 
 const MODES: { key: NotifMode; label: string; desc: string }[] = [
   { key: 'basic', label: 'בסיסי', desc: 'התראות חשובות בלבד' },
@@ -33,6 +34,25 @@ export default function NotifSettings() {
     if (p === 'denied') toast('ההתראות כבויות – ההודעות ימשיכו להופיע בתוך האפליקציה');
   };
   const web = Platform.OS === 'web';
+  const signedIn = useApp((s) => s.session?.mode === 'supabase');
+  const [pushState, setPushState] = useState<string>('checking');
+  const [testing, setTesting] = useState(false);
+  useEffect(() => {
+    if (!web) return;
+    if (!signedIn) return setPushState('signed-out');
+    const sup = pushSupport();
+    if (sup !== 'ok') return setPushState(sup);
+    if (perm !== 'granted') return setPushState('permission');
+    subscribePush().then((r) => setPushState(r.ok ? 'ok' : r.reason ?? 'error'), () => setPushState('error'));
+  }, [web, signedIn, perm]);
+  const test = async () => {
+    if (perm !== 'granted') { await ask(); }
+    setTesting(true);
+    const r = await sendTestPush().catch((e) => ({ ok: false, reason: String(e) }));
+    setTesting(false);
+    if (r.ok) { setPushState('ok'); toast('נשלחה התראת בדיקה מהשרת'); }
+    else toast(pushReasonText(r.reason));
+  };
 
   return (
     <Screen title="ההתראות שלי">
@@ -43,8 +63,17 @@ export default function NotifSettings() {
         {perm === 'undetermined' && <Button title="הפעל התראות" onPress={ask} />}
         {perm === 'denied' && <><T.Muted>התראות כבויות. אפשר להמשיך להשתמש באפליקציה כרגיל – ההתראות יופיעו במרכז ההתראות.</T.Muted>{!web && <Button title="פתח הגדרות מערכת" variant="soft" onPress={() => Linking.openSettings()} />}</>}
         {perm === 'unsupported' && <T.Muted>{web ? 'בדפדפן הזה אין תמיכה בהתראות. באייפון יש להוסיף את האתר למסך הבית (iOS 16.4 ומעלה).' : 'המכשיר לא תומך בהתראות.'}</T.Muted>}
-        {web && <T.Caption>{webNotificationsAvailable() ? 'באתר המותקן ההתראות מוצגות בזמן שהאפליקציה פתוחה או ברקע. התראה כשהאפליקציה סגורה לגמרי דורשת שרת Web Push שעדיין לא מחובר – לכן אין הבטחה לכך.' : 'התזכורות מוצגות בתוך האפליקציה בלבד.'}</T.Caption>}
+        {web && !webNotificationsAvailable() && <T.Caption>התזכורות מוצגות בתוך האפליקציה בלבד.</T.Caption>}
       </Card>
+      {web && (
+        <Card style={{ gap: 8, marginTop: space.md }}>
+          <Row><T.Body style={{ flex: 1 }}>התראות כשהאפליקציה סגורה</T.Body>
+            <Badge text={pushState === 'ok' ? 'פעיל' : pushState === 'checking' ? 'בודק…' : 'לא פעיל'} tone={pushState === 'ok' ? 'accent' : 'warn'} />
+          </Row>
+          <T.Caption>{pushState === 'ok' ? 'המכשיר רשום בשרת. תזכורות, סיכום יומי ושבועי יישלחו גם כשהאפליקציה סגורה, לפי ההגדרות, השעות השקטות ומצב שבת. אין צלצול של שעון מעורר – זו התראה רגילה של המערכת.' : pushReasonText(pushState === 'checking' ? undefined : pushState)}</T.Caption>
+          <Button title="שלח התראת בדיקה" variant="soft" loading={testing} onPress={test} />
+        </Card>
+      )}
 
       <Section title="מצב התראות">
         {MODES.map((m) => (

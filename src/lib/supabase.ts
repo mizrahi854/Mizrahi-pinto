@@ -2,15 +2,15 @@ import 'react-native-url-polyfill/auto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
+import { CLOUD } from '@/config/cloud';
 
 /**
- * Supabase is optional at this stage. When EXPO_PUBLIC_SUPABASE_URL and
- * EXPO_PUBLIC_SUPABASE_ANON_KEY (publishable key) are set, auth + sync use it.
- * Otherwise the app runs in clearly-labelled local mode. Never put a
- * service-role key in the app.
+ * Supabase client (auth + cloud sync + push subscriptions). Only the public URL and publishable key are used here;
+ * never put a service-role key in the app. "Continue without an account" still works fully offline (local mode).
  */
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+const url = CLOUD.url;
+const key = CLOUD.publishableKey;
 
 export const supabaseConfigured = !!(url && key);
 

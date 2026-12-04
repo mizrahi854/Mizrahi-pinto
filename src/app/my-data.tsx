@@ -83,6 +83,7 @@ export default function MyData() {
             <Row style={{ justifyContent: 'space-between' }}><T.Body>BMI</T.Body><T.Body>{bmi ? `${bmi.value} · ${bmi.category}` : '—'}</T.Body></Row>
             <Row style={{ justifyContent: 'space-between' }}><T.Body>BMR</T.Body><T.Body>{est ? `${est.bmr.toLocaleString()} קק״ל` : '—'}</T.Body></Row>
             <Row style={{ justifyContent: 'space-between' }}><T.Body>TDEE</T.Body><T.Body>{est ? `~${est.mid.toLocaleString()} קק״ל` : '—'}</T.Body></Row>
+            {profile.goalWeightKg != null && <Row style={{ justifyContent: 'space-between' }}><T.Body>משקל יעד</T.Body><T.Body>{profile.goalWeightKg} ק״ג{profile.goalMonths ? ` · ${profile.goalMonths === 12 ? 'שנה' : profile.goalMonths === 1 ? 'חודש' : `${profile.goalMonths} חודשים`}` : ''}</T.Body></Row>}
             <T.Caption>BMI מחושב תמיד מהגובה והמשקל העדכניים – לא מוזן ידנית. אלה הערכות בלבד ואינן אבחנה רפואית; BMI לבדו אינו קובע מצב בריאותי.</T.Caption>
           </Card>
           <ListItem icon="calc" title="חשב BMI ונתוני אנרגיה מחדש" subtitle={calcOk ? 'BMI, BMR ו-TDEE עם הסברים' : 'מחשבונים מתקדמים – Premium'} right={calcOk ? undefined : <Badge text="Premium" />} onPress={() => router.push(calcOk ? '/tools' : '/premium')} />

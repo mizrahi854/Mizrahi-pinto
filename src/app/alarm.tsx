@@ -79,7 +79,7 @@ function AlarmScreen() {
       {web && (
         <Card style={{ gap: 6, marginBottom: space.md, borderColor: colors.borderStrong }}>
           <Row><Icon name="flag" /><T.H>מגבלות בגרסת האתר באייפון</T.H></Row>
-          <T.Muted>באתר שנשמר למסך הבית (PWA) אין אפשרות לתזמן התראות מקומיות ואין שעון מעורר. התזכורות שתגדיר כאן נשמרות, מופיעות במרכז ההתראות ובמסך הבית כשהן רלוונטיות, ויעבדו כהתראות אמיתיות בגרסת האפליקציה המותקנת.</T.Muted>
+          <T.Muted>התזכורות נשלחות מהשרת כהתראה רגילה של המערכת – גם כשהאפליקציה סגורה – בחשבון מחובר, אחרי הוספה למסך הבית ואישור התראות (iOS 16.4 ומעלה). זו לא שעון מעורר: אין צלצול מתמשך, והמערכת עשויה לעכב התראה בכמה דקות. בנוסף התזכורות מופיעות במרכז ההתראות.</T.Muted>
           <T.Muted>להשכמה אמינה (למשל 05:00 בבוקר) כדאי להגדיר גם שעון מעורר באפליקציית השעון של האייפון.</T.Muted>
         </Card>
       )}
@@ -125,7 +125,7 @@ function AlarmScreen() {
         </Card>
       </Section>
 
-      <Sheet visible={!!edit} onClose={() => setEdit(null)} title="עריכת תזכורת">
+      <Sheet visible={!!edit} onClose={() => setEdit(null)} title="עריכת תזכורת" scroll>
         {edit && (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: space.md }}>

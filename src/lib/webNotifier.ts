@@ -21,6 +21,8 @@ export function useWebNotifier() {
     let cancelled = false;
     (async () => {
       if ((await getPermission()) !== 'granted' || cancelled) return;
+      // when the server sends Web Push for this device, it owns system notifications (no duplicates); the center still lists everything
+      if (localStorage.getItem('mp-push-on') === '1' && useApp.getState().session?.mode === 'supabase') return;
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       if (!canDeliverNow(prefs, { day: now.getDay(), hhmm, quietEnabled: settings.quietEnabled, quietStart: settings.quietStart, quietEnd: settings.quietEnd, muted: settings.muted })) return;

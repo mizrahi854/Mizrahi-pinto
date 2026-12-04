@@ -36,11 +36,10 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
 
   // ---------- 22. questionnaire: "calculate for me" path + results + notification step ----------
   await step('22א. שאלון – חשב עבורי + מסך תוצאות', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, heightCm: null, weightKg: null, sex: null, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
     await go('/onboarding', 2500);
     await shot('10-onboarding-targets');
     await radio('חשב עבורי את הנתונים').click(); await wait(400); await next();
-    await p.getByText('גבר', { exact: true }).click(); await wait(300); await next();
     await radio('לפי אומדן תחזוקה').click(); await wait(400); await next();
     await shot('11-onboarding-menu');
     await radio('אני רוצה רק לספור קלוריות').click(); await wait(300); await next();
@@ -60,7 +59,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
   });
 
   await step('22ב. שאלון – דילוג על יעדים ועל תוכניות', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
     await go('/onboarding', 2500);
     await radio('דלג, אגדיר בהמשך').click(); await wait(300); await next();
     await radio('אכניס תוכנית בהמשך').click(); await wait(300); await next();
@@ -74,7 +73,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
   });
 
   await step('22ג. שאלון – הזנה עצמאית של יעדים', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
     await go('/onboarding', 2500);
     await radio('אני כבר יודע את היעדים שלי').click(); await wait(300); await next();
     await shot('14-onboarding-manual-targets');
@@ -146,7 +145,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
     const opened = await p.evaluate(() => window.__opened);
     const url = opened[opened.length - 1] || '';
     const text = decodeURIComponent((url.split('text=')[1] || ''));
-    ok('25. פתיחת WhatsApp עם ההודעה הנכונה', msgShown > 0 && url.startsWith('https://wa.me/972505120820?text=') && text.includes('Premium') && text.includes('דני'), url.slice(0, 60) + '…');
+    ok('25. פתיחת WhatsApp עם ההודעה הנכונה', msgShown > 0 && url.startsWith('https://wa.me/972505120820?text=') && text.includes('Premium') && text.includes('השם שלי: דני') && text.includes('בסורון'), url.slice(0, 60) + '…');
   });
 
   await step('26. מצב ממתין לאישור', async () => {
@@ -175,18 +174,26 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
     ok('27. הפעלה וביטול פרימיום (מנהל) ושמירת נתונים', active && opened && s.premium.status === 'BASIC' && s.workouts.length >= 2 && s.entries.length >= 2, 'אושר → שבת נפתחה → בוטל → BASIC, האימונים והיומן נשמרו');
   });
 
-  await step('27ב. קוד הפעלה חד-פעמי', async () => {
+  await step('27ב. קוד הפעלה חד-פעמי + קוד משותף 1306YR', async () => {
     await go('/admin-premium', 2000);
     await btn('צור קוד (ללא תוקף)').click(); await wait(500);
     let s = await st();
     const code = s.premium.codes[0].code;
     await go('/premium', 2000);
     await btn('יש לי קוד הפעלה').click(); await wait(500);
-    await p.getByLabel('קוד חד-פעמי (MP-XXXX-XXXX)').fill(code.toLowerCase()); await wait(200);
+    await p.getByLabel('הקוד שקיבלת ב-WhatsApp').fill(code.toLowerCase()); await wait(200);
     await btn('הפעל').click(); await wait(800);
     s = await st();
     const first = s.premium.status === 'PREMIUM_ACTIVE' && !!s.premium.codes[0].usedAt;
-    ok('27ב. קוד הפעלה חד-פעמי', first, `${code} הפעיל Premium ומסומן כמנוצל`);
+    // shared code on a "fresh device" (BASIC state, no local codes)
+    await seed({ ...s, premium: { status: 'BASIC', devUnlock: false, requests: [], codes: [] } });
+    await go('/premium', 2000);
+    await btn('יש לי קוד הפעלה').click(); await wait(500);
+    await p.getByLabel('הקוד שקיבלת ב-WhatsApp').fill('1306yr'); await wait(200);
+    await btn('הפעל').click(); await wait(800);
+    s = await st();
+    const shared = s.premium.status === 'PREMIUM_ACTIVE';
+    ok('27ב. קוד הפעלה חד-פעמי + קוד משותף 1306YR', first && shared, `${code} הפעיל ומסומן כמנוצל · 1306YR הפעיל Premium במכשיר "חדש"`);
   });
 
   // ---------- Premium features ----------

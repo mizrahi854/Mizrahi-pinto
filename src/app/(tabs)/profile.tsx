@@ -23,7 +23,7 @@ export default function Profile() {
   const calories = tracksCalories(profile);
   const initial = (profile.name.trim()[0] ?? 'M').toUpperCase();
   return (
-    <HeroScreen title={profile.name || 'הפרופיל שלי'} label={session?.email ?? (session?.mode === 'local' ? 'מצב מקומי – שמירה במכשיר' : '')} heroHeight={270} progress={Math.min(1, daysLogged / 30)}
+    <HeroScreen title={profile.name || 'הפרופיל שלי'} label={session?.email ?? (session?.mode === 'local' ? 'שמירה במכשיר · אפשר להתחבר בהגדרות' : '')} heroHeight={270} progress={Math.min(1, daysLogged / 30)}
       above={<View style={{ position: 'absolute', top: -6, width: 0, height: 0 }} />}>
       <View style={{ alignItems: 'center', marginTop: -40, marginBottom: space.md }}>
         <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.emberMid, borderWidth: 2, borderColor: colors.accentLight, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="תמונת פרופיל">

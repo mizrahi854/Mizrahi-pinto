@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { syncEntitlement } from '@/lib/sync';
 import { goBack } from '@/lib/nav';
 import { View, Text, StyleSheet, ScrollView, Linking } from 'react-native';
 import { Image } from 'expo-image';
@@ -64,12 +66,19 @@ export default function Premium() {
     try {
       await Linking.openURL(whatsappUrl(message));
       requestPremium(message);
+      if (supabase && useApp.getState().session?.mode === 'supabase') supabase.rpc('pinto_request_premium').then(() => {}, () => {});
       toast('הבקשה סומנה כממתינה לאישור');
     } catch {
       toast('לא ניתן לפתוח את WhatsApp במכשיר הזה');
     }
   };
-  const submitCode = () => {
+  const submitCode = async () => {
+    // signed in → the server checks the code and records Premium for the account (all devices)
+    if (supabase && useApp.getState().session?.mode === 'supabase') {
+      const { data, error } = await supabase.rpc('pinto_redeem_code', { code });
+      if (!error && data === 'ok') { await syncEntitlement().catch(() => {}); haptic.success(); setCodeOpen(false); setCode(''); return toast('Premium הופעל'); }
+      if (!error && data === 'invalid') return toast('קוד לא תקין');
+    }
     const r = redeem(code);
     if (r.ok) { haptic.success(); setCodeOpen(false); setCode(''); toast('Premium הופעל'); }
     else toast(r.reason === 'used' ? 'הקוד כבר נוצל' : 'קוד לא תקין');
@@ -141,7 +150,7 @@ export default function Premium() {
                   </View>
                 </Tap>
                 {status === 'PREMIUM_PENDING' ? (
-                  <Text style={styles.soonNote}>הבקשה ממתינה לאישור. פתיחת WhatsApp אינה מוכיחה שההודעה נשלחה, ולכן Premium יופעל רק באישור או בקוד הפעלה.</Text>
+                  <Text style={styles.soonNote}>הבקשה ממתינה לאישור. אחרי שההודעה תתקבל יישלח אליך קוד הפעלה ב-WhatsApp – מזינים אותו כאן ב״יש לי קוד הפעלה״. פתיחת WhatsApp לבדה לא מפעילה Premium.</Text>
                 ) : (
                   <Text style={styles.soonNote}>הרכישה מתבצעת בהודעת WhatsApp · אין חיוב אוטומטי</Text>
                 )}
@@ -201,7 +210,7 @@ export default function Premium() {
           <Button title="ביטול" variant="ghost" onPress={() => setConfirm(false)} />
         </Sheet>
         <Sheet visible={codeOpen} onClose={() => setCodeOpen(false)} title="קוד הפעלה">
-          <Field label="קוד חד-פעמי (MP-XXXX-XXXX)" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
+          <Field label="הקוד שקיבלת ב-WhatsApp" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
           <Button title="הפעל" disabled={code.trim().length < 6} onPress={submitCode} style={{ marginTop: space.md }} />
         </Sheet>
       </View>

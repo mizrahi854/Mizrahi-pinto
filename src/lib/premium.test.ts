@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultPremium, hasPremium, can, effectiveStatus, markRequested, activate, revoke, addCode, redeemCode, whatsappUrl, buildRequestMessage, FEATURE_INFO } from './premium';
+import { PREMIUM_CONFIG } from '../config/premium';
 
 test('BASIC has no premium access, every feature is mapped to a permission', () => {
   assert.equal(hasPremium(defaultPremium, '2026-12-04'), false);
@@ -120,4 +121,20 @@ test('menu builder respects allergies and rotates recipes', () => {
   const b = buildMenu(RECIPES, { days: [0, 1, 2], meals: ['breakfast', 'lunch'], foodPrefs: [], allergies: ['ביצים'] });
   assert.ok(b.length > 0);
   for (const x of b) assert.ok(!RECIPES.find((r) => r.id === x.recipeId)!.allergens.includes('ביצים'));
+});
+
+test('shared activation code works on any device, case-insensitive, reusable', () => {
+  const a = redeemCode(defaultPremium, '1306yr');
+  assert.ok(a.ok && a.state.status === 'PREMIUM_ACTIVE');
+  const b = redeemCode(defaultPremium, ' 1306-YR ');
+  assert.ok(b.ok);
+  assert.equal(redeemCode(defaultPremium, '1306YX').ok, false);
+  assert.ok(!PREMIUM_CONFIG.sharedCodeHashes.includes('1306YR'), 'code is not stored as plain text');
+});
+
+test('WhatsApp request message carries the user name and the exact text', () => {
+  const m = buildRequestMessage('Yanai Mizrahi');
+  assert.ok(m.startsWith('היי, אני רוצה להפעיל Premium באפליקציית MIZRAHI PINTO.\nהשם שלי: Yanai Mizrahi\n'));
+  assert.ok(m.includes('אני מאשר לך להיות בסורון עד להודעה חדשה'));
+  assert.ok(m.endsWith('או כל מקרה ממש חריג אחר'));
 });

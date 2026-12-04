@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Screen, Section, ListItem, Row, T, Card, Chip, Sheet, Button, Field, toast, Badge, Stepper } from '@/components/ui';
 import { useApp } from '@/store/useApp';
 import { signOut, deleteAccount, supabaseConfigured } from '@/lib/auth';
+import { pull, listBackups, restoreBackup, getSyncStatus, onSyncStatus } from '@/lib/sync';
 import { getPermission, requestPermission, PermState } from '@/lib/notifications';
 import { useCameraPermissions } from 'expo-camera';
 import { colors, space } from '@/theme/tokens';
@@ -17,6 +18,10 @@ export default function Settings() {
   const [perm, setPerm] = useState<PermState>('undetermined');
   const [cam, requestCam] = useCameraPermissions();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [backups, setBackups] = useState<{ id: number; created_at: string }[]>([]);
+  const [sync, setSync] = useState(getSyncStatus());
+  useEffect(() => onSyncStatus(setSync), []);
   const [typed, setTyped] = useState('');
   useEffect(() => { getPermission().then(setPerm); }, []);
   const pstatus = usePremiumStatus();
@@ -67,7 +72,14 @@ export default function Settings() {
 
       <Section title="נתונים ופרטיות">
         <ListItem icon="download" title="ייצוא הנתונים שלי (JSON)" onPress={exportData} />
-        <ListItem icon="lock" title="מצב סנכרון" subtitle={supabaseConfigured ? (st.session?.mode === 'supabase' ? 'מחובר לשרת' : 'לא מחובר') : 'מקומי בלבד – השרת עדיין לא הוגדר'} />
+        {st.session?.mode === 'supabase' ? (
+          <>
+            <ListItem icon="lock" title="שמירה בענן" subtitle={sync.lastError ? 'אין חיבור כרגע – השינויים יישמרו כשהחיבור יחזור' : sync.lastOkAt ? `מסונכרן · ${new Date(sync.lastOkAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : 'מתחבר…'} onPress={async () => { const r = await pull(); toast(r === 'error' ? 'הסנכרון נכשל – נסה שוב' : 'הנתונים מסונכרנים'); }} />
+            <ListItem icon="clock" title="שחזור מגיבוי" subtitle="גיבוי אוטומטי בענן כל 12 שעות" onPress={async () => { setBackups(await listBackups()); setBackupOpen(true); }} />
+          </>
+        ) : (
+          <ListItem icon="lock" title="שמירה בענן" subtitle={supabaseConfigured ? 'הנתונים נשמרים במכשיר בלבד · התחבר כדי לשמור בענן ולסנכרן בין מכשירים' : 'מקומי בלבד'} onPress={supabaseConfigured ? () => router.push('/sign-up') : undefined} />
+        )}
         <ListItem icon="help" title="תנאי שימוש ופרטיות" onPress={() => router.push('/help')} />
       </Section>
 
@@ -75,6 +87,16 @@ export default function Settings() {
         <ListItem icon="logout" title="יציאה" onPress={async () => { await signOut(); router.replace('/welcome'); }} />
         <ListItem icon="trash" title="מחיקת חשבון ונתונים" danger onPress={() => setConfirmDelete(true)} />
       </Section>
+
+      <Sheet visible={backupOpen} onClose={() => setBackupOpen(false)} title="שחזור מגיבוי" scroll>
+        {backups.length === 0 ? <T.Muted style={{ textAlign: 'center' }}>עדיין אין גיבויים. הגיבוי הראשון נוצר עם השמירה הראשונה בענן.</T.Muted> : backups.map((b) => (
+          <ListItem key={b.id} icon="clock" title={new Date(b.created_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })} subtitle="שחזר את הנתונים למצב הזה" onPress={async () => {
+            const ok = await restoreBackup(b.id);
+            setBackupOpen(false);
+            toast(ok ? 'הנתונים שוחזרו' : 'השחזור נכשל');
+          }} />
+        ))}
+      </Sheet>
 
       <Sheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} title="מחיקת חשבון">
         <T.Body style={{ textAlign: 'center' }}>כל הנתונים יימחקו לצמיתות{supabaseConfigured ? ' מהמכשיר ומהשרת' : ' מהמכשיר'}. לא ניתן לשחזר.</T.Body>

@@ -114,8 +114,24 @@ export function addCode(p: PremiumState, days: number | null, now = Date.now(), 
 
 export type RedeemResult = { ok: true; state: PremiumState } | { ok: false; reason: 'invalid' | 'used' };
 /** One-time codes: valid once, then marked as used. */
+/** Small deterministic hash (FNV-1a, 2 rounds) so the shared code is not stored as plain text. Not a security boundary. */
+export function codeHash(input: string): string {
+  const n = normalizeCode(input);
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < n.length; i++) {
+    const c = n.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i * 31), 0x5bd1e995) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+export const isSharedCode = (input: string, hashes: readonly string[] = PREMIUM_CONFIG.sharedCodeHashes) => !!normalizeCode(input) && hashes.includes(codeHash(input));
+
 export function redeemCode(p: PremiumState, input: string, now = Date.now(), today = todayKey()): RedeemResult {
   const n = normalizeCode(input);
+  // the shared code (sent by the admin over WhatsApp) works on every device
+  if (isSharedCode(input)) return { ok: true, state: activate(p, { source: 'code', days: PREMIUM_CONFIG.defaultCodeDays }, now, today) };
   const c = p.codes.find((x) => normalizeCode(x.code) === n);
   if (!n || !c) return { ok: false, reason: 'invalid' };
   if (c.usedAt) return { ok: false, reason: 'used' };

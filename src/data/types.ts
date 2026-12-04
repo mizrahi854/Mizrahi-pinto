@@ -218,6 +218,9 @@ export type Profile = {
   notifPrefs?: string[];
   /** questionnaire choices (how the user wants to manage plans / goals) */
   targetsChoice?: 'know' | 'calc' | 'skip';
+  /** weight-loss goal (adults only): target weight and timeframe in months – informational, no automatic deficit */
+  goalWeightKg?: number | null;
+  goalMonths?: number | null;
   menuMode?: 'have' | 'build' | 'later' | 'countOnly';
   workoutMode?: 'have' | 'build' | 'self' | 'later';
 };

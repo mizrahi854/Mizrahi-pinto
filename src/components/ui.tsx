@@ -287,7 +287,7 @@ export function useDragToClose(onClose: () => void) {
   return { style, handlers: responder.panHandlers };
 }
 
-export function Sheet({ visible, onClose, title, children, scroll }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; scroll?: boolean }) {
+export function Sheet({ visible, onClose, title, children, scroll = true }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();
   const drag = useDragToClose(onClose);
   return (
@@ -302,7 +302,8 @@ export function Sheet({ visible, onClose, title, children, scroll }: { visible: 
               <View style={styles.grabber} accessibilityLabel="גרירה למטה לסגירה" />
               {title && <T.Title style={{ textAlign: 'center', marginBottom: space.md }}>{title}</T.Title>}
             </View>
-            {scroll ? <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView> : children}
+            {/* scrolls whenever the content is taller than the sheet (small iPhones, large text) */}
+            {scroll ? <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>{children}</ScrollView> : children}
           </Animated.View>
         </KeyboardAvoidingView>
       )}

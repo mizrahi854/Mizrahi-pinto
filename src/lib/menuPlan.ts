@@ -10,6 +10,8 @@ const DAY_WORDS: [number, RegExp][] = [
   [0, new RegExp(`^(יום\\s*)?(ראשון|א['׳])${END}`)], [1, new RegExp(`^(יום\\s*)?(שני|ב['׳])${END}`)], [2, new RegExp(`^(יום\\s*)?(שלישי|ג['׳])${END}`)], [3, new RegExp(`^(יום\\s*)?(רביעי|ד['׳])${END}`)],
   [4, new RegExp(`^(יום\\s*)?(חמישי|ה['׳])${END}`)], [5, new RegExp(`^(יום\\s*)?(שישי|ו['׳])${END}`)], [6, new RegExp(`^(יום\\s*)?(שבת|ש['׳])${END}`)],
 ];
+/** planned meals built at the end of the questionnaire (locked on BASIC until Premium is active) */
+export const ONBOARDING_MENU_ID = 'onboarding-menu';
 export type MenuMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 const MEAL_WORDS: [MenuMeal, RegExp][] = [
   ['breakfast', /^(ארוחת\s*)?(בוקר)/], ['lunch', /^(ארוחת\s*)?(צהריים|צהרים)/], ['dinner', /^(ארוחת\s*)?(ערב)/], ['snack', /^(ארוחת\s*)?(ביניים|נשנוש|חטיף|אחה״צ|אחה"צ|ערב\s*מאוחר)/],

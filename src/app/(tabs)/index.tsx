@@ -35,6 +35,7 @@ export default function Home() {
   const week = useWeek(today);
   const meals = useMeals();
   const profile = useApp((st) => st.profile);
+  const lockedPlan = profile.menuMode === 'build' || profile.menuMode === 'have' || profile.workoutMode === 'build' || profile.workoutMode === 'have';
   const challenges = useApp((st) => st.challenges);
   const events = useApp((st) => st.events);
   const shabbat = useApp((st) => st.shabbat);
@@ -232,7 +233,7 @@ export default function Home() {
               <Short icon="drop" title="צריכת מים" sub={`${(water / 1000).toFixed(1)} / ${(waterTarget / 1000).toFixed(1)} ל׳ · הקש לכוס`} progress={water / waterTarget} onPress={() => { addWater(250); haptic.success(); toast('נוספה כוס מים (250 מ״ל)', { label: 'ביטול', onPress: () => addWater(-250) }); }} />
               {premium && <Short icon="alarm" title="תזכורות" sub={nextReminder ? `הבאה: ${nextReminder}` : 'הגדרת תזכורת בוקר'} onPress={() => router.push('/alarm')} />}
               <Short icon="user" title="הנתונים והיעדים שלי" sub="מדדים, יעדים והתקדמות" onPress={() => router.push('/my-data')} />
-              <Short icon="crown" title={pstatus === 'PREMIUM_ACTIVE' || premium ? 'Premium פעיל' : pstatus === 'PREMIUM_PENDING' ? 'Premium · ממתין לאישור' : 'Premium'} sub={premium ? 'כל הפיצ׳רים פתוחים' : pstatus === 'PREMIUM_PENDING' ? 'הבקשה בבדיקה' : 'לנהל את כל השגרה במקום אחד'} onPress={() => router.push('/premium')} />
+              <Short icon="crown" title={pstatus === 'PREMIUM_ACTIVE' || premium ? 'Premium פעיל' : pstatus === 'PREMIUM_PENDING' ? 'Premium · ממתין לאישור' : 'Premium'} sub={premium ? 'כל הפיצ׳רים פתוחים' : pstatus === 'PREMIUM_PENDING' ? 'הבקשה בבדיקה' : lockedPlan ? 'התוכנית שלך מוכנה · נפתחת ב-Premium' : 'לנהל את כל השגרה במקום אחד'} onPress={() => router.push('/premium')} />
             </View>
           </View>
         </ScrollView>
