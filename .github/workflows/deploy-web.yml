@@ -4,7 +4,7 @@ name: Deploy web app (GitHub Pages)
 # https://mizrahi854.github.io/Mizrahi-pinto/
 on:
   push:
-    branches: [claude/gifted-faraday-9paqnk, main]
+    branches: [claude/gifted-faraday-9paqnk, claude/beautiful-heisenberg-cbuf75, main]
   workflow_dispatch:
 
 permissions:

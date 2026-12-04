@@ -216,6 +216,10 @@ export type Profile = {
   shabbatMeals?: ShabbatMealKey[];
   restaurantFreq?: 'rare' | 'monthly' | 'weekly' | 'often';
   notifPrefs?: string[];
+  /** questionnaire choices (how the user wants to manage plans / goals) */
+  targetsChoice?: 'know' | 'calc' | 'skip';
+  menuMode?: 'have' | 'build' | 'later' | 'countOnly';
+  workoutMode?: 'have' | 'build' | 'self' | 'later';
 };
 
 export type TargetHistory = { from: string; calorieTarget: number | null; proteinTarget: number | null; carbsTarget: number | null; fatTarget: number | null }[];

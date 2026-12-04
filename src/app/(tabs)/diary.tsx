@@ -126,6 +126,14 @@ export default function Diary() {
             <Text style={styles.bigText}>{future ? 'תכנון ארוחה' : 'הוסף ארוחה'}</Text>
           </View>
         </Tap>
+        {!future && (
+          <Tap onPress={() => router.push({ pathname: '/foods', params: { focus: '1', date } })} label="הוסף מאכל" style={{ flex: 1 }}>
+            <View style={[styles.bigBtn, styles.bigSecondary]}>
+              <Icon name="food" size={24} color={light.accentText} strokeWidth={2} />
+              <Text style={[styles.bigText, { color: light.accentText }]}>הוסף מאכל</Text>
+            </View>
+          </Tap>
+        )}
         {day.calories && !future && (
           <Tap onPress={() => router.push({ pathname: '/add-calories', params: { date } })} label="הוסף קלוריות" style={{ flex: 1 }}>
             <View style={[styles.bigBtn, styles.bigSecondary]}>
@@ -243,10 +251,10 @@ const styles = StyleSheet.create({
   today: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 22, backgroundColor: light.accentSoft, marginBottom: 10 },
   todayText: { fontFamily: fonts.semibold, fontSize: 14, color: light.accentText },
   actions: { flexDirection: 'row', gap: 10 },
-  bigBtn: { minHeight: 64, borderRadius: radius.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
+  bigBtn: { minHeight: 64, borderRadius: radius.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   bigPrimary: { backgroundColor: light.accentText },
   bigSecondary: { backgroundColor: light.card, borderWidth: 1.5, borderColor: 'rgba(194,65,12,0.35)' },
-  bigText: { fontFamily: fonts.bold, fontSize: 17, color: '#fff' },
+  bigText: { fontFamily: fonts.bold, fontSize: 15, color: '#fff' },
   meal: { backgroundColor: light.card, borderRadius: radius.lg, padding: 12, gap: 6 },
   mealHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
   mealIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: light.accentSoft, alignItems: 'center', justifyContent: 'center' },

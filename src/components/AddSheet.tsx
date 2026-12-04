@@ -66,21 +66,28 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ maxHeight: 600 }}>
-            {/* two clear choices: a meal (food + grams, values calculated) or a plain calorie number */}
+            {/* three distinct actions: a meal of several products, one food, or a plain calorie number */}
             <View style={st.two}>
-              <Tap onPress={() => go({ pathname: '/foods', params: { focus: '1', meal, date } })} label="הוסף ארוחה. חיפוש מזון, בחירת גרמים, הערכים מחושבים" style={{ flex: 1 }}>
+              <Tap onPress={() => go({ pathname: '/basket', params: { meal, date } })} label="הוסף ארוחה. כמה מוצרים בארוחה אחת, עם סיכום מתעדכן" style={{ flex: 1 }}>
                 <View style={[st.big, st.bigOn]}>
                   <LinearGradient colors={['#E8691F', colors.accentButton]} style={StyleSheet.absoluteFill} />
-                  <Icon name="food" size={40} color="#fff" strokeWidth={1.7} />
+                  <Icon name="bowl" size={36} color="#fff" strokeWidth={1.7} />
                   <Text style={[st.bigTitle, { color: '#fff' }]}>הוסף ארוחה</Text>
-                  <Text style={[st.bigSub, { color: 'rgba(255,255,255,0.88)' }]}>בוחרים מזון וגרמים{'\n'}והערכים מחושבים</Text>
+                  <Text style={[st.bigSub, { color: 'rgba(255,255,255,0.88)' }]}>כמה מוצרים{'\n'}בארוחה אחת</Text>
+                </View>
+              </Tap>
+              <Tap onPress={() => go({ pathname: '/foods', params: { focus: '1', meal, date } })} label="הוסף מאכל. חיפוש מוצר, בחירת כמות, הערכים מחושבים" style={{ flex: 1 }}>
+                <View style={st.big}>
+                  <Icon name="food" size={36} color={colors.accentButton} strokeWidth={1.7} />
+                  <Text style={st.bigTitle}>הוסף מאכל</Text>
+                  <Text style={st.bigSub}>מוצר אחד{'\n'}וכמות</Text>
                 </View>
               </Tap>
               <Tap onPress={() => go({ pathname: '/add-calories', params: { date } })} label={calories ? 'הוסף קלוריות. מספר בלבד, או גרמים של חלבון, פחמימות ושומן' : 'הזנה ידנית'} style={{ flex: 1 }}>
                 <View style={st.big}>
-                  <Icon name={calories ? 'flame' : 'edit'} size={40} color={colors.accentButton} strokeWidth={1.7} />
+                  <Icon name={calories ? 'flame' : 'edit'} size={36} color={colors.accentButton} strokeWidth={1.7} />
                   <Text style={st.bigTitle}>{calories ? 'הוסף קלוריות' : 'הזנה ידנית'}</Text>
-                  <Text style={st.bigSub}>{calories ? 'רק מספר, או גרמים\nשל חלבון/פחמימה/שומן' : 'שם המאכל בלבד'}</Text>
+                  <Text style={st.bigSub}>{calories ? 'מספר בלבד\nבלי מוצר' : 'שם המאכל\nבלבד'}</Text>
                 </View>
               </Tap>
             </View>
@@ -104,10 +111,10 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
 const glassTile = Platform.OS === 'web' ? ({ boxShadow: '0 8px 24px rgba(20,22,30,0.08), inset 0 1px 0 rgba(255,255,255,0.9)' } as any) : { shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } };
 
 const st = StyleSheet.create({
-  two: { flexDirection: 'row', gap: 12, marginTop: 6 },
-  big: { minHeight: 178, borderRadius: 28, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  two: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  big: { minHeight: 160, borderRadius: 26, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
   bigOn: { borderColor: 'transparent' },
-  bigTitle: { fontFamily: fonts.bold, fontSize: 19, color: INK },
+  bigTitle: { fontFamily: fonts.bold, fontSize: 16, color: INK, textAlign: 'center' },
   bigSub: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#5F6166', textAlign: 'center' },
   root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   wrap: { width: '100%', maxWidth: MAX_W },

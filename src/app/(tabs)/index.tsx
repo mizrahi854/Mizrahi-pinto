@@ -19,6 +19,7 @@ import { MEAL_PHOTO, ANATOMY } from '@/data/media';
 import { whenLabel, MUSCLE_LABELS } from '@/lib/workouts';
 import { restaurantLabel } from '@/lib/restaurants';
 import { useUnreadCount } from '@/lib/inbox';
+import { useCan, usePremiumStatus } from '@/components/Gate';
 import { haptic } from '@/lib/haptics';
 import type { PlannedWorkout } from '@/data/types';
 
@@ -44,6 +45,8 @@ export default function Home() {
   const reopen = useApp((st) => st.reopenWorkout);
   const { next, missed } = useNextWorkout();
   const unread = useUnreadCount();
+  const premium = useCan('weeklyPlanner');
+  const pstatus = usePremiumStatus();
   const [resched, setResched] = useState<PlannedWorkout | null>(null);
 
   const t = day.target;
@@ -53,7 +56,7 @@ export default function Home() {
 
   // centre metric: remaining calories (adult tracking) – otherwise a routine metric that never limits eating
   const metric = day.hasTarget
-    ? { value: Math.max(0, day.remaining!), label: 'קלוריות נשארו', sub: `מתוך ${t.calorieTarget!.toLocaleString()}`, progress: consumed / t.calorieTarget!, icon: 'flame' as IconName, over: day.remaining! < 0 ? Math.abs(day.remaining!) : 0 }
+    ? { value: Math.max(0, day.remaining!), label: 'קלוריות נשארו', sub: `נצרכו ${Math.round(consumed).toLocaleString()} · יעד ${t.calorieTarget!.toLocaleString()}`, progress: consumed / t.calorieTarget!, icon: 'flame' as IconName, over: day.remaining! < 0 ? Math.abs(day.remaining!) : 0 }
     : day.calories
       ? { value: consumed, label: 'קלוריות היום', sub: 'מעקב ללא יעד', progress: Math.min(1, day.mealsLogged / 4), icon: 'flame' as IconName, over: 0 }
       : { value: day.mealsLogged, label: 'ארוחות היום', sub: 'שגרה, לא הגבלה', progress: Math.min(1, day.mealsLogged / 4), icon: 'bowl' as IconName, over: 0 };
@@ -129,7 +132,7 @@ export default function Home() {
             </Animated.View>
 
             {/* ---------- MISSED ---------- */}
-            {missed[0] && (
+            {premium && missed[0] && (
               <Glass style={s.missed}>
                 <Text style={s.cardTitle}>{missed[0].name} · {prettyDate(missed[0].date)} – לא סומן</Text>
                 <View style={s.pills}>
@@ -140,8 +143,8 @@ export default function Home() {
               </Glass>
             )}
 
-            {/* ---------- NEXT WORKOUT ---------- */}
-            <Animated.View entering={enter(1)}>
+            {/* ---------- NEXT WORKOUT (Premium) ---------- */}
+            {premium && <Animated.View entering={enter(1)}>
               <Glass padded={false} style={s.workout}>
                 <Image source={ANATOMY.torso} style={s.torso} contentFit="cover" accessibilityIgnoresInvertColors />
                 <Tap onPress={() => router.push(next ? { pathname: '/workout', params: { id: next.id } } : { pathname: '/workout' })} label={next ? `האימון הבא שלך: ${next.name}, ${whenLabel(next)}` : 'אין אימון מתוכנן. הוספת אימון'}>
@@ -168,7 +171,7 @@ export default function Home() {
                   ) : <Pill icon="plus" label="הוספת אימון" primary onPress={() => router.push('/workout')} />}
                 </View>
               </Glass>
-            </Animated.View>
+            </Animated.View>}
 
             {/* ---------- TODAY'S MEALS ---------- */}
             <Animated.View entering={enter(2)}>
@@ -212,23 +215,24 @@ export default function Home() {
               </Glass>
             </Animated.View>
 
-            {/* ---------- WEEK BALANCE ---------- */}
-            <Animated.View entering={enter(3)}>
+            {/* ---------- WEEK BALANCE (Premium) ---------- */}
+            {premium && <Animated.View entering={enter(3)}>
               <Glass onPress={() => router.push('/(tabs)/plan')} label="סיכום שבועי. לתוכנית השבועית">
                 <WeekBalance week={week} />
               </Glass>
-            </Animated.View>
+            </Animated.View>}
 
             {/* ---------- SHORTCUTS ---------- */}
             <View style={s.grid}>
-              <Short icon="calendar" title="תוכנית שבועית" sub={`${week.workouts.done}/${week.workouts.planned} אימונים · ${week.mealsPlanned} ארוחות`} onPress={() => router.push('/(tabs)/plan')} />
-              <Short icon="trend" title="ההתקדמות שלי" sub="משקל, מדדים ודוחות" onPress={() => router.push('/reports')} />
-              <Short icon="cloche" title="מצב מסעדה" sub={outing ? `${prettyDate(outing.date)} · ${outing.title || restaurantLabel(outing.restaurantType)}` : 'תכנון יציאה ובחירת מנה'} onPress={() => router.push(outing ? { pathname: '/restaurant', params: { event: outing.id } } : '/restaurant')} />
-              <Short icon="star" title="שישי–שבת" sub={shabbat.appliedWeeks.includes(ws) ? 'בתוכנית השבוע ✓' : 'תוכנית ייחודית לסוף השבוע'} onPress={() => router.push({ pathname: '/shabbat', params: { week: ws } })} />
-              <Short icon="trophy" title="ימים לניצחון" sub={cs ? `${cs.left} ימים · רצף ${cs.streak}` : 'על אליאן – אתגר התמדה'} progress={cs?.progress} onPress={() => router.push(challenge ? `/victory/${challenge.id}` : '/victory/new')} />
+              {premium && <Short icon="calendar" title="תוכנית שבועית" sub={`${week.workouts.done}/${week.workouts.planned} אימונים · ${week.mealsPlanned} ארוחות`} onPress={() => router.push('/(tabs)/plan')} />}
+              {premium && <Short icon="trend" title="ההתקדמות שלי" sub="משקל, מדדים ודוחות" onPress={() => router.push('/reports')} />}
+              {premium && <Short icon="cloche" title="מצב מסעדה" sub={outing ? `${prettyDate(outing.date)} · ${outing.title || restaurantLabel(outing.restaurantType)}` : 'תכנון יציאה ובחירת מנה'} onPress={() => router.push(outing ? { pathname: '/restaurant', params: { event: outing.id } } : '/restaurant')} />}
+              {premium && <Short icon="star" title="שישי–שבת" sub={shabbat.appliedWeeks.includes(ws) ? 'בתוכנית השבוע ✓' : 'תוכנית ייחודית לסוף השבוע'} onPress={() => router.push({ pathname: '/shabbat', params: { week: ws } })} />}
+              {premium && <Short icon="trophy" title="ימים לניצחון" sub={cs ? `${cs.left} ימים · רצף ${cs.streak}` : 'על אליאן – אתגר התמדה'} progress={cs?.progress} onPress={() => router.push(challenge ? `/victory/${challenge.id}` : '/victory/new')} />}
               <Short icon="drop" title="צריכת מים" sub={`${(water / 1000).toFixed(1)} / ${(waterTarget / 1000).toFixed(1)} ל׳ · הקש לכוס`} progress={water / waterTarget} onPress={() => { addWater(250); haptic.success(); toast('נוספה כוס מים (250 מ״ל)', { label: 'ביטול', onPress: () => addWater(-250) }); }} />
-              <Short icon="alarm" title="תזכורות" sub={nextReminder ? `הבאה: ${nextReminder}` : 'הגדרת תזכורת בוקר'} onPress={() => router.push('/alarm')} />
-              <Short icon="crown" title="Premium" sub="בקרוב · ללא חיוב" onPress={() => router.push('/premium')} />
+              {premium && <Short icon="alarm" title="תזכורות" sub={nextReminder ? `הבאה: ${nextReminder}` : 'הגדרת תזכורת בוקר'} onPress={() => router.push('/alarm')} />}
+              <Short icon="user" title="הנתונים והיעדים שלי" sub="מדדים, יעדים והתקדמות" onPress={() => router.push('/my-data')} />
+              <Short icon="crown" title={pstatus === 'PREMIUM_ACTIVE' || premium ? 'Premium פעיל' : pstatus === 'PREMIUM_PENDING' ? 'Premium · ממתין לאישור' : 'Premium'} sub={premium ? 'כל הפיצ׳רים פתוחים' : pstatus === 'PREMIUM_PENDING' ? 'הבקשה בבדיקה' : 'לנהל את כל השגרה במקום אחד'} onPress={() => router.push('/premium')} />
             </View>
           </View>
         </ScrollView>

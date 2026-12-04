@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Screen, Section, ListItem, Row, T, Card, Chip, Button, Sheet, Field, Stepper, toast, Badge } from '@/components/ui';
+import { Screen, Section, ListItem, Row, T, Card, Chip, Button, Sheet, Field, toast, Badge } from '@/components/ui';
 import { useApp, tracksCalories } from '@/store/useApp';
 import { useCan } from '@/components/Gate';
 import { ACTIVITY_FACTORS, bmiAdult, estimateMaintenance, defaultMacros, isAdult } from '@/lib/nutrition';

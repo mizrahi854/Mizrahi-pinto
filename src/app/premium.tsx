@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
 import { goBack } from '@/lib/nav';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { router } from 'expo-router';
+import { View, Text, StyleSheet, ScrollView, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { Logo, useScreenWidth } from '@/components/Brand';
-import { Button, IconButton, Row, Sheet, T, Tap, Badge } from '@/components/ui';
+import { Button, IconButton, Row, Sheet, T, Tap, Badge, toast, Field } from '@/components/ui';
 import { Icon, IconName } from '@/components/Icon';
 import { MUSCLE_ART } from '@/data/media';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
-import { Linking } from 'react-native';
-import { toast, Field } from '@/components/ui';
 import { useApp } from '@/store/useApp';
 import { buildRequestMessage, whatsappUrl, effectiveStatus, defaultPremium } from '@/lib/premium';
 

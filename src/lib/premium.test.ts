@@ -96,3 +96,28 @@ test('summary copy is neutral', () => {
   assert.ok(t.includes('1,980') || t.includes('1980'));
   assert.ok(!daySummaryText({ kcal: 1980, target: 2000, workoutsDone: 0, numeric: false }).includes('1980'));
 });
+
+import { parseMenuText, parseWorkoutText, buildMenu } from './menuPlan';
+import { RECIPES } from '../data/recipes';
+test('menu text parsing: days, meals, times, daily menus', () => {
+  const m = parseMenuText('ראשון\nבוקר: 2 ביצים, פרוסת לחם 08:00\nצהריים - חזה עוף 150 ג׳ ואורז\nשני\nערב: סלט וטונה');
+  assert.equal(m.length, 3);
+  assert.deepEqual(m[0], { day: 0, meal: 'breakfast', time: '08:00', text: '2 ביצים, פרוסת לחם' });
+  assert.equal(m[1]!.meal, 'lunch');
+  assert.equal(m[2]!.day, 1);
+  const daily = parseMenuText('בוקר: יוגורט\nערב: סלט');
+  assert.equal(daily.length, 14);
+});
+test('workout text parsing: muscles, rest day, time', () => {
+  const t = parseWorkoutText('ראשון — חזה ויד קדמית 05:00\nשני — גב ויד אחורית\nשלישי — מנוחה\nרביעי — רגליים');
+  assert.equal(t.length, 4);
+  assert.deepEqual(t[0]!.muscles, ['chest', 'biceps']);
+  assert.equal(t[0]!.time, '05:00');
+  assert.equal(t[2]!.rest, true);
+  assert.deepEqual(t[1]!.muscles, ['back', 'triceps']);
+});
+test('menu builder respects allergies and rotates recipes', () => {
+  const b = buildMenu(RECIPES, { days: [0, 1, 2], meals: ['breakfast', 'lunch'], foodPrefs: [], allergies: ['ביצים'] });
+  assert.ok(b.length > 0);
+  for (const x of b) assert.ok(!RECIPES.find((r) => r.id === x.recipeId)!.allergens.includes('ביצים'));
+});

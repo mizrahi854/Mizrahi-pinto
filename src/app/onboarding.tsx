@@ -18,10 +18,12 @@ import { DotNumber } from '@/components/DotMatrix';
 import { LogoMark, MAX_W } from '@/components/Brand';
 import { colors, space, type, radius, fonts } from '@/theme/tokens';
 import { DAY_SHORT, DAY_LONG, uid } from '@/lib/dates';
-import { ACTIVITY_FACTORS, estimateMaintenance, defaultMacros, isAdult, isMinor } from '@/lib/nutrition';
+import { ACTIVITY_FACTORS, estimateMaintenance, defaultMacros, isAdult, isMinor, bmiAdult } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
 import { buildTemplate, MUSCLE_LABELS } from '@/lib/workouts';
-import { scheduleReminder } from '@/lib/notifications';
+import { scheduleReminder, getPermission, requestPermission } from '@/lib/notifications';
+import { BmiGauge } from '@/components/BmiGauge';
+import { hasPremium, defaultPremium } from '@/lib/premium';
 
 const GOALS: { id: string; label: string; icon: IconName }[] = [
   { id: 'strength', label: 'בניית כוח ושריר', icon: 'dumbbell' },
@@ -41,7 +43,7 @@ const NOTIFS: [string, string][] = [['workout', 'תזכורת לאימון הב�
 const PREFS = ['הכל', 'צמחוני', 'טבעוני', 'כשר', 'ללא גלוטן', 'דל לקטוז', 'עתיר חלבון', 'ארוחות מהירות'];
 const ALLERGIES = ['חלב', 'ביצים', 'בוטנים', 'אגוזים', 'שומשום', 'סויה', 'דגים', 'גלוטן'];
 
-type Step = 'name' | 'age' | 'goals' | 'eating' | 'training' | 'muscles' | 'days' | 'routine' | 'weekend' | 'notifs' | 'tracking' | 'metrics' | 'target' | 'building' | 'summary' | 'premium';
+type Step = 'name' | 'age' | 'goals' | 'eating' | 'training' | 'muscles' | 'days' | 'routine' | 'weekend' | 'notifs' | 'tracking' | 'targets' | 'manual' | 'metrics' | 'target' | 'menu' | 'trainPlan' | 'building' | 'summary' | 'notifPerm' | 'premium';
 
 /** Personalisation questionnaire (one topic per screen, autosaves a draft). Ends with a plan preview + Premium offer. */
 export default function Onboarding() {
@@ -59,8 +61,10 @@ export default function Onboarding() {
   const [p, setP] = useState<Profile>(() => ({ ...defaultProfile, ...(editing ? existing : {}), ...(editing ? {} : draft) }) as Profile);
   const adult = isAdult(p.age);
   const steps: Step[] = useMemo(
-    () => ['name', 'age', 'goals', 'eating', 'training', 'muscles', 'days', 'routine', 'weekend', 'notifs', ...(adult ? (['tracking'] as Step[]) : []), ...(adult && p.trackCalories ? (['metrics', 'target'] as Step[]) : []), 'building', 'summary', ...(editing ? [] : (['premium'] as Step[]))],
-    [adult, editing, p.trackCalories],
+    () => ['name', 'age', 'goals', 'eating', 'training', 'muscles', 'days', 'routine', 'weekend', 'notifs', ...(adult ? (['tracking'] as Step[]) : []),
+      ...(adult && p.trackCalories ? (['targets', ...(p.targetsChoice === 'calc' ? ['metrics', 'target'] : p.targetsChoice === 'know' ? ['manual'] : [])] as Step[]) : []),
+      'menu', 'trainPlan', 'building', 'summary', ...(editing ? [] : (['notifPerm', 'premium'] as Step[]))],
+    [adult, editing, p.trackCalories, p.targetsChoice],
   );
   const [i, setI] = useState(() => Math.min(editing ? 0 : draft.step ?? 0, steps.length - 1));
   const step = steps[i]!;
@@ -115,7 +119,9 @@ export default function Onboarding() {
     if (prefs.includes('shabbat_prep')) want.push(mk('shabbat_prep', 'הכנת תוכנית שישי-שבת', '18:00', [4]));
     if (prefs.includes('meal')) want.push(mk('meal', 'תיעוד ארוחות', '13:30', all));
     const opts = { muted: useApp.getState().settings.muted, muteShabbat: useApp.getState().shabbat.muteDuringShabbat };
-    for (const r of want.filter((x) => !existingTypes.has(x.type))) {
+    const premiumNow = hasPremium(useApp.getState().premium ?? defaultPremium);
+    // custom reminders are a Premium feature; only the essential food-logging reminder is available on BASIC
+    for (const r of want.filter((x) => !existingTypes.has(x.type) && (premiumNow || x.type === 'meal'))) {
       const ids = await scheduleReminder(r, opts).catch(() => []);
       useApp.getState().upsertReminder({ ...r, notificationIds: ids });
     }
@@ -128,6 +134,12 @@ export default function Onboarding() {
     } else {
       complete(final, template);
       router.replace('/(tabs)');
+      // continue into the plan the user chose (Premium screens show the upgrade offer otherwise)
+      if (hasPremium(useApp.getState().premium ?? defaultPremium)) {
+        if (final.workoutMode === 'have') router.push('/workout-import');
+        else if (final.workoutMode === 'build') router.push('/programs');
+        if (final.menuMode === 'have' || final.menuMode === 'build') router.push('/menu-plan');
+      }
     }
   };
 
@@ -158,7 +170,7 @@ export default function Onboarding() {
           <Tap onPress={back} label="חזרה"><View style={styles.topBack}><Icon name="chevron" size={22} color={colors.text} /></View></Tap>
         </View>
         <View style={{ paddingHorizontal: space.md }}><Bar value={progress} height={5} /></View>
-        <ScrollView contentContainerStyle={{ padding: space.md, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: space.md, paddingBottom: 180 }} keyboardShouldPersistTaps="handled">
           <Animated.View key={step} entering={reduce ? undefined : FadeInLeft.duration(320)} exiting={reduce ? undefined : FadeOutRight.duration(200)}>
             {step === 'name' && (
               <>
@@ -278,6 +290,34 @@ export default function Onboarding() {
                 <Option icon="bowl" label="לא, רק יומן ארוחות והרגלים" desc="בלי מספרים – רק מה אכלתי ומתי" selected={!p.trackCalories} onPress={() => set({ trackCalories: false, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null })} radio />
               </>
             )}
+            {step === 'targets' && (
+              <>
+                <Q title="איך תרצה להגדיר את היעדים התזונתיים שלך?" sub="לא חובה – אפשר לשנות בכל עת בהגדרות." />
+                <Option icon="check" label="אני כבר יודע את היעדים שלי" desc="הזנה ידנית של קלוריות, חלבון, פחמימות, שומן וסיבים" selected={p.targetsChoice === 'know'} onPress={() => set({ targetsChoice: 'know', targetMode: 'professional', calorieTarget: p.calorieTarget ?? 2000 })} radio />
+                <Option icon="calc" label="חשב עבורי את הנתונים" desc="BMI, BMR ו-TDEE לפי גיל, גובה, משקל ופעילות – כהערכה" selected={p.targetsChoice === 'calc'} onPress={() => set({ targetsChoice: 'calc' })} radio />
+                <Option icon="skip" label="דלג, אגדיר בהמשך" desc="מעקב בלי יעד – המסך הראשי יציג את מה שתיעדת" selected={p.targetsChoice === 'skip'} onPress={() => set({ targetsChoice: 'skip', targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, fiberTarget: null })} radio />
+              </>
+            )}
+            {step === 'manual' && (
+              <>
+                <Q title="היעדים שלך" sub="אפשר לדלג על ערכים שלא ידועים – לא ממציאים ערכים חסרים." />
+                <Card style={{ gap: 6 }}>
+                  <RulerPicker min={800} max={6000} step={10} value={p.calorieTarget ?? 2000} onChange={(calorieTarget) => set({ calorieTarget, targetMode: 'professional' })} unit="קק״ל" label="יעד קלוריות יומי" />
+                </Card>
+                <Card style={{ gap: 6, marginTop: space.sm }}>
+                  <T.Muted>חלבון (ג׳) – לא חובה</T.Muted>
+                  <Row style={{ justifyContent: 'space-between' }}>{p.proteinTarget == null ? <Button title="הגדר" variant="soft" onPress={() => set({ proteinTarget: defaultMacros(p.calorieTarget ?? 2000, p.weightKg).protein })} /> : <><RulerPicker min={20} max={400} step={1} value={p.proteinTarget} onChange={(proteinTarget) => set({ proteinTarget })} unit="ג׳" label="חלבון" /><Button title="נקה" variant="ghost" onPress={() => set({ proteinTarget: null })} /></>}</Row>
+                  <T.Muted>פחמימות (ג׳) – לא חובה</T.Muted>
+                  <Row style={{ justifyContent: 'space-between' }}>{p.carbsTarget == null ? <Button title="הגדר" variant="soft" onPress={() => set({ carbsTarget: defaultMacros(p.calorieTarget ?? 2000, p.weightKg).carbs })} /> : <><RulerPicker min={20} max={800} step={1} value={p.carbsTarget} onChange={(carbsTarget) => set({ carbsTarget })} unit="ג׳" label="פחמימות" /><Button title="נקה" variant="ghost" onPress={() => set({ carbsTarget: null })} /></>}</Row>
+                  <T.Muted>שומן (ג׳) – לא חובה</T.Muted>
+                  <Row style={{ justifyContent: 'space-between' }}>{p.fatTarget == null ? <Button title="הגדר" variant="soft" onPress={() => set({ fatTarget: defaultMacros(p.calorieTarget ?? 2000, p.weightKg).fat })} /> : <><RulerPicker min={10} max={300} step={1} value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} unit="ג׳" label="שומן" /><Button title="נקה" variant="ghost" onPress={() => set({ fatTarget: null })} /></>}</Row>
+                  <T.Muted>סיבים (ג׳) – לא חובה</T.Muted>
+                  <Row style={{ justifyContent: 'space-between' }}>{p.fiberTarget == null ? <Button title="הגדר" variant="soft" onPress={() => set({ fiberTarget: 30 })} /> : <><RulerPicker min={5} max={80} step={1} value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} unit="ג׳" label="סיבים" /><Button title="נקה" variant="ghost" onPress={() => set({ fiberTarget: null })} /></>}</Row>
+                  <T.Muted>יעד שתייה (מ״ל) – לא חובה</T.Muted>
+                  <RulerPicker min={1000} max={6000} step={250} value={p.waterTargetMl} onChange={(waterTargetMl) => set({ waterTargetMl })} unit="מ״ל" label="יעד שתייה" />
+                </Card>
+              </>
+            )}
             {step === 'metrics' && (
               <>
                 <Q title="מדדים (לא חובה)" sub="משמשים רק לאומדן צרכים. אפשר לדלג ולהשתמש באפליקציה בלי זה." />
@@ -317,14 +357,35 @@ export default function Onboarding() {
                 )}
               </>
             )}
+            {step === 'menu' && (
+              <>
+                <Q title="איך תרצה לנהל את תוכנית התזונה שלך?" sub="אין חובה להכניס תוכנית כדי להשתמש באפליקציה." />
+                <Option icon="list" label="יש לי כבר תפריט תזונה" desc="הכנסה ידנית, הדבקת טקסט או מסמך – עם בדיקה לפני שמירה" selected={p.menuMode === 'have'} onPress={() => set({ menuMode: 'have' })} radio />
+                <Option icon="sparkle" label="בנה לי תוכנית תזונה" desc={isMinor(p.age) ? 'תפריט מגוון ומאוזן לפי ההעדפות והאלרגיות' : 'לפי ההעדפות, השגרה והאלרגיות שלך'} selected={p.menuMode === 'build'} onPress={() => set({ menuMode: 'build' })} radio />
+                <Option icon="clock" label="אכניס תוכנית בהמשך" selected={p.menuMode === 'later'} onPress={() => set({ menuMode: 'later' })} radio />
+                {adult && !!p.trackCalories && <Option icon="flame" label="אני רוצה רק לספור קלוריות" desc="מסלול BASIC – בלי בניית תוכנית" selected={p.menuMode === 'countOnly'} onPress={() => set({ menuMode: 'countOnly' })} radio />}
+                {(p.menuMode === 'have' || p.menuMode === 'build') && <T.Caption style={{ marginTop: 8 }}>תוכניות תזונה זמינות ב-Premium. בסיום השאלון תוכל להמשיך משם.</T.Caption>}
+              </>
+            )}
+            {step === 'trainPlan' && (
+              <>
+                <Q title="איך תרצה לנהל את האימונים שלך?" />
+                <Option icon="list" label="יש לי תוכנית אימונים קיימת" desc="הזנה ידנית או הדבקת טקסט" selected={p.workoutMode === 'have'} onPress={() => set({ workoutMode: 'have' })} radio />
+                <Option icon="dumbbell" label="אני רוצה לבנות תוכנית אימונים" desc="לוח אימונים לפי הימים והשעות הזמינים" selected={p.workoutMode === 'build'} onPress={() => set({ workoutMode: 'build' })} radio />
+                <Option icon="user" label="אני מתאמן באופן עצמאי" selected={p.workoutMode === 'self'} onPress={() => set({ workoutMode: 'self' })} radio />
+                <Option icon="clock" label="אדלג ואגדיר בהמשך" selected={p.workoutMode === 'later'} onPress={() => set({ workoutMode: 'later' })} radio />
+                {(p.workoutMode === 'have' || p.workoutMode === 'build') && <T.Caption style={{ marginTop: 8 }}>ניהול תוכנית אימונים זמין ב-Premium.</T.Caption>}
+              </>
+            )}
             {step === 'building' && <Building />}
             {step === 'summary' && <Summary p={p} />}
+            {step === 'notifPerm' && <NotifPermStep onNext={() => setI((x) => Math.min(steps.length - 1, x + 1))} />}
             {step === 'premium' && (
               <>
                 <View style={{ alignItems: 'center', marginTop: space.lg }}><Icon name="crown" size={48} /></View>
-                <T.Title style={{ textAlign: 'center', marginTop: 8 }}>Premium – בקרוב</T.Title>
-                <T.Muted style={{ textAlign: 'center', marginTop: 6 }}>כרגע ללא רכישה וללא חיוב. כל מה שבתוכנית שלך זמין לך עכשיו.</T.Muted>
-                {['זיהוי מזון מתמונה (AI) – כשהשירות יחובר', 'תוכנית שבועית מותאמת ותוכנית שישי-שבת', 'מצב מסעדה ומאמן אישי חכם', 'דוחות, מחשבונים מתקדמים ותזכורות חכמות', 'ארוחות שמורות ללא הגבלה ורשימות קניות'].map((x) => (
+                <T.Title style={{ textAlign: 'center', marginTop: 8 }}>Premium</T.Title>
+                <T.Muted style={{ textAlign: 'center', marginTop: 6 }}>לא רק לעקוב אחרי התזונה שלך – לנהל את כל השגרה שלך במקום אחד. התוכנית החינמית ממשיכה לעבוד במלואה.</T.Muted>
+                {['תוכניות תזונה ואימונים', 'תכנון שבועי ותוכנית שישי-שבת', 'מצב מסעדה ותזכורות מותאמות', 'דוחות, גרפים ומחשבונים מתקדמים'].map((x) => (
                   <Row key={x} style={{ marginTop: space.sm }}><Icon name="check" size={18} /><T.Body style={{ flex: 1 }}>{x}</T.Body></Row>
                 ))}
                 <Button title="פרטים על Premium" variant="ghost" style={{ marginTop: space.xl }} onPress={async () => { await finish(); router.push('/premium'); }} />
@@ -336,16 +397,20 @@ export default function Onboarding() {
           <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
             <View style={{ flex: 1, opacity: canNext ? 1 : 0.5 }}>
               {step === 'summary' && !editing ? (
-                <OrangeButton title="התחל את המסע" icon="chevronBack" onPress={next} />
+                <View style={{ gap: 2 }}>
+                  <OrangeButton title="התחל את המסע" icon="chevronBack" onPress={next} />
+                  <Tap onPress={() => setI(0)} label="עריכת התוכנית" style={{ alignSelf: 'center' }}><Text style={styles.editLink}>עריכת תוכנית</Text></Tap>
+                </View>
               ) : step === 'premium' || (step === 'summary' && editing) ? (
                 <OrangeButton title={editing ? 'שמירת שינויים' : 'המשך בחינם'} onPress={finish} />
+              ) : step === 'notifPerm' ? (
+                <OrangeButton title="אולי מאוחר יותר" icon="chevronBack" onPress={next} />
               ) : (
                 <OrangeButton title="המשך" icon="chevronBack" onPress={next} />
               )}
             </View>
-            {step !== 'summary' && step !== 'premium' && <Tap onPress={back} label="חזרה"><View style={styles.roundBack}><Icon name="chevron" size={22} color={colors.text} /></View></Tap>}
+            {step !== 'summary' && step !== 'premium' && step !== 'notifPerm' && <Tap onPress={back} label="חזרה"><View style={styles.roundBack}><Icon name="chevron" size={22} color={colors.text} /></View></Tap>}
           </View>
-          {step === 'summary' && !editing && <Tap onPress={() => setI(0)} label="עריכת התוכנית"><Text style={[styles.editLink, { bottom: insets.bottom + 2 }]}>עריכת תוכנית</Text></Tap>}
         </>)}
       </View>
     </View>
@@ -428,7 +493,70 @@ function Summary({ p }: { p: Profile }) {
           </View>
         ))}
       </View>
+      <Results p={p} />
     </View>
+  );
+}
+
+/** End of the questionnaire: explain the benefits, then ask the OS permission only after the user taps. Declining is fine. */
+function NotifPermStep({ onNext }: { onNext: () => void }) {
+  const setNotifPerm = useApp((s) => s.setNotifPerm);
+  const [state, setState] = useState<'idle' | 'granted' | 'denied' | 'unsupported'>('idle');
+  const enable = async () => {
+    haptic.tap();
+    const cur = await getPermission();
+    const r = cur === 'granted' ? 'granted' : await requestPermission();
+    if (r === 'granted') { setNotifPerm('granted'); setState('granted'); setTimeout(onNext, 700); }
+    else if (r === 'unsupported') { setState('unsupported'); }
+    else { setNotifPerm(r === 'denied' ? 'denied' : 'unknown'); setState('denied'); }
+  };
+  const later = () => { setNotifPerm('unknown'); onNext(); };
+  return (
+    <>
+      <View style={{ alignItems: 'center', marginTop: space.lg }}><View style={styles.badge}><Icon name="bell" size={30} color="#fff" strokeWidth={2} /></View></View>
+      <Q title="להפעיל התראות?" sub="כך האפליקציה תעזור לך לזכור ולנהל את היום." />
+      {['תזכורות לאימונים', 'ניהול שגרת היום', 'סיכומים אישיים', 'מעקב התקדמות', 'תוכנית שבועית', 'תזכורות מותאמות אישית'].map((x) => (
+        <Row key={x} style={{ marginBottom: 6 }}><Icon name="check" size={18} /><T.Body style={{ flex: 1 }}>{x}</T.Body></Row>
+      ))}
+      <View style={{ marginTop: space.lg, gap: 8 }}>
+        <Button title="הפעל התראות" icon="bell" onPress={enable} />
+        <Button title="אולי מאוחר יותר" variant="ghost" onPress={later} />
+      </View>
+      {state === 'denied' && <T.Caption style={{ marginTop: 8 }}>ההתראות כבויות. האפליקציה ממשיכה לעבוד כרגיל והתזכורות יופיעו בתוך האפליקציה. אפשר להפעיל בהגדרות ← ההתראות שלי.</T.Caption>}
+      {state === 'unsupported' && <T.Caption style={{ marginTop: 8 }}>במכשיר או בדפדפן הזה אין תמיכה בהתראות מערכת (באייפון: הוסף את האתר למסך הבית). ההודעות יופיעו בתוך האפליקציה.</T.Caption>}
+      {state === 'granted' && <T.Caption style={{ marginTop: 8 }}>ההתראות הופעלו.</T.Caption>}
+    </>
+  );
+}
+
+/** Personal results: BMI scale (adults who gave height & weight), energy estimates, targets, plans. Estimates only. */
+function Results({ p }: { p: Profile }) {
+  const bmi = bmiAdult(p);
+  const est = estimateMaintenance(p);
+  if (!isAdult(p.age) || !p.trackCalories) return null;
+  const act = ACTIVITY_FACTORS[p.activity]?.label;
+  return (
+    <Animated.View entering={FadeIn.delay(200).duration(500)} style={[styles.sumCard, { paddingVertical: 14, gap: 10 }]}>
+      <Text style={[type.heading, { color: colors.text }]}>המספרים שלך</Text>
+      {bmi ? (
+        <>
+          <Row style={{ justifyContent: 'space-between' }}><DotNumber value={Math.round(bmi.value * 10) / 10} dot={5} gap={2} /><T.Body>BMI · {bmi.category}</T.Body></Row>
+          <BmiGauge value={bmi.value} />
+          <T.Caption>BMI לבדו אינו קובע את מצבך הבריאותי – הוא לא מבחין בין שריר לשומן והוא אומדן כללי בלבד.</T.Caption>
+        </>
+      ) : <T.Muted>BMI לא חושב – חסרים גובה ומשקל.</T.Muted>}
+      {est && (
+        <>
+          <Row style={{ justifyContent: 'space-between' }}><T.Muted>BMR (הערכה)</T.Muted><T.Body>{est.bmr.toLocaleString()} קק״ל</T.Body></Row>
+          <Row style={{ justifyContent: 'space-between' }}><T.Muted>TDEE (הערכה)</T.Muted><T.Body>~{est.mid.toLocaleString()} קק״ל · טווח {est.low.toLocaleString()}–{est.high.toLocaleString()}</T.Body></Row>
+          <T.Caption>הערכות לפי נוסחת Mifflin-St Jeor ומקדם פעילות – סטייה אישית של ±10% ויותר היא נורמלית.</T.Caption>
+        </>
+      )}
+      {act && <Row style={{ justifyContent: 'space-between' }}><T.Muted>רמת פעילות</T.Muted><T.Body>{act}</T.Body></Row>}
+      <Row style={{ justifyContent: 'space-between' }}><T.Muted>יעד קלוריות</T.Muted><T.Body>{p.calorieTarget ? `${p.calorieTarget.toLocaleString()} קק״ל` : 'לא הוגדר'}</T.Body></Row>
+      <Row style={{ justifyContent: 'space-between' }}><T.Muted>חלבון / פחמימות / שומן</T.Muted><T.Body>{[p.proteinTarget, p.carbsTarget, p.fatTarget].map((x) => x ?? '—').join(' / ')}</T.Body></Row>
+      <T.Caption>אפשר לערוך את היעדים לפני האישור, ובכל עת בהגדרות. היעדים לא משתנים אוטומטית.</T.Caption>
+    </Animated.View>
   );
 }
 
@@ -439,7 +567,7 @@ const styles = StyleSheet.create({
   stepText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text2 },
   topBack: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   roundBack: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(48,50,54,0.7)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
-  editLink: { position: 'absolute', alignSelf: 'center', fontFamily: fonts.medium, fontSize: 14, color: colors.text2, textDecorationLine: 'underline', padding: 10 },
+  editLink: { fontFamily: fonts.medium, fontSize: 14, color: colors.text2, textDecorationLine: 'underline', paddingHorizontal: 10, paddingVertical: 6 },
   glowA: { position: 'absolute', bottom: -120, right: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(245,121,37,0.16)', ...({ filter: 'blur(60px)' } as any) },
   glowB: { position: 'absolute', top: -80, left: -120, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(90,110,140,0.18)', ...({ filter: 'blur(60px)' } as any) },
   nameField: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderRadius: 22, paddingHorizontal: 18, backgroundColor: 'rgba(48,50,54,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
