@@ -24,7 +24,8 @@ export const defaultShabbat: ShabbatPlan = {
 };
 
 /** The app counts calories by default; only users under 18 (or who switched it off) get the meals-only view. */
-export const tracksCalories = (p: Pick<Profile, 'age' | 'trackCalories' | 'targetMode'>) => !isMinor(p.age) && p.trackCalories !== false;
+/** Calories are always counted for adults (the app counts calories, not meals); never for under 18. */
+export const tracksCalories = (p: Pick<Profile, 'age' | 'trackCalories' | 'targetMode'>) => !isMinor(p.age);
 
 export type AppSettings = { quietStart: string; quietEnd: string; quietEnabled: boolean; maxPerDay: number; units: 'metric'; reduceMotion: boolean; haptics: boolean; muted: boolean };
 export const defaultSettings: AppSettings = { quietStart: '22:00', quietEnd: '07:00', quietEnabled: true, maxPerDay: 6, units: 'metric', reduceMotion: false, haptics: true, muted: false };

@@ -54,8 +54,7 @@ export default function Profile() {
       </Section>
       <Section title="הגדרות">
         {adult && (
-          <ListItem icon="flame" title={calories ? 'מעקב קלוריות: פעיל' : 'מעקב קלוריות: כבוי'} subtitle={calories ? (profile.calorieTarget ? `יעד ${profile.calorieTarget.toLocaleString()} קק״ל ביום` : 'ללא יעד') : 'יומן ארוחות והרגלים בלבד'}
-            onPress={() => { updateProfile({ trackCalories: !calories }); toast(calories ? 'מעקב הקלוריות כובה' : 'מעקב הקלוריות הופעל'); }} />
+          <ListItem icon="flame" title="יעד קלוריות" subtitle={profile.calorieTarget ? `${profile.calorieTarget.toLocaleString()} קק״ל ביום` : 'ללא יעד – הקלוריות נספרות'} onPress={() => router.push('/my-data')} />
         )}
         <ListItem icon="alarm" title="תזכורות ושעון מעורר" subtitle={`${reminders.filter((r) => r.enabled).length} פעילות`} onPress={() => router.push('/alarm')} />
         <ListItem icon="crown" title="Premium" right={<Badge text="בקרוב" />} onPress={() => router.push('/premium')} />

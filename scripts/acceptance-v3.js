@@ -36,7 +36,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
 
   // ---------- 22. questionnaire: "calculate for me" path + results + notification step ----------
   await step('22א. שאלון – חשב עבורי + מסך תוצאות', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
     await go('/onboarding', 2500);
     await shot('10-onboarding-targets');
     await radio('חשב עבורי את הנתונים').click(); await wait(400); await next();
@@ -59,7 +59,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
   });
 
   await step('22ב. שאלון – דילוג על יעדים ועל תוכניות', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
     await go('/onboarding', 2500);
     await radio('דלג, אגדיר בהמשך').click(); await wait(300); await next();
     await radio('אכניס תוכנית בהמשך').click(); await wait(300); await next();
@@ -73,7 +73,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
   });
 
   await step('22ג. שאלון – הזנה עצמאית של יעדים', async () => {
-    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 12 } });
+    await seed({ session: { mode: 'local', userId: 'x' }, onboarded: false, onboardingDraft: { ...PROFILE, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null, step: 11 } });
     await go('/onboarding', 2500);
     await radio('אני כבר יודע את היעדים שלי').click(); await wait(300); await next();
     await shot('14-onboarding-manual-targets');

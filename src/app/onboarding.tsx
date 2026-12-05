@@ -43,7 +43,7 @@ const NOTIFS: [string, string][] = [['workout', 'תזכורת לאימון הב�
 const PREFS = ['הכל', 'צמחוני', 'טבעוני', 'כשר', 'ללא גלוטן', 'דל לקטוז', 'עתיר חלבון', 'ארוחות מהירות'];
 const ALLERGIES = ['חלב', 'ביצים', 'בוטנים', 'אגוזים', 'שומשום', 'סויה', 'דגים', 'גלוטן'];
 
-type Step = 'name' | 'age' | 'goals' | 'goalWeight' | 'eating' | 'training' | 'muscles' | 'days' | 'routine' | 'weekend' | 'notifs' | 'tracking' | 'targets' | 'manual' | 'metrics' | 'target' | 'menu' | 'trainPlan' | 'building' | 'summary' | 'notifPerm' | 'premium';
+type Step = 'name' | 'age' | 'goals' | 'goalWeight' | 'eating' | 'training' | 'muscles' | 'days' | 'routine' | 'weekend' | 'notifs' | 'targets' | 'manual' | 'metrics' | 'target' | 'menu' | 'trainPlan' | 'building' | 'summary' | 'notifPerm' | 'premium';
 
 /** Personalisation questionnaire (one topic per screen, autosaves a draft). Ends with a plan preview + Premium offer. */
 export default function Onboarding() {
@@ -61,10 +61,10 @@ export default function Onboarding() {
   const [p, setP] = useState<Profile>(() => ({ ...defaultProfile, ...(editing ? existing : {}), ...(editing ? {} : draft) }) as Profile);
   const adult = isAdult(p.age);
   const steps: Step[] = useMemo(
-    () => ['name', 'age', 'goals', ...(adult ? (['metrics'] as Step[]) : []), ...(adult && p.goals.includes('weight') ? (['goalWeight'] as Step[]) : []), 'eating', 'training', 'muscles', 'days', 'routine', 'weekend', 'notifs', ...(adult ? (['tracking'] as Step[]) : []),
-      ...(adult && p.trackCalories ? (['targets', ...(p.targetsChoice === 'calc' ? ['target'] : p.targetsChoice === 'know' ? ['manual'] : [])] as Step[]) : []),
+    () => ['name', 'age', 'goals', ...(adult ? (['metrics'] as Step[]) : []), ...(adult && p.goals.includes('weight') ? (['goalWeight'] as Step[]) : []), 'eating', 'training', 'muscles', 'days', 'routine', 'weekend', 'notifs',
+      ...(adult ? (['targets', ...(p.targetsChoice === 'calc' ? ['target'] : p.targetsChoice === 'know' ? ['manual'] : [])] as Step[]) : []),
       'menu', 'trainPlan', 'building', 'summary', ...(editing ? [] : (['notifPerm', 'premium'] as Step[]))],
-    [adult, editing, p.trackCalories, p.targetsChoice, p.goals],
+    [adult, editing, p.targetsChoice, p.goals],
   );
   const [i, setI] = useState(() => Math.min(editing ? 0 : draft.step ?? 0, steps.length - 1));
   const step = steps[i]!;
@@ -100,7 +100,7 @@ export default function Onboarding() {
     // calories are counted by default; under 18 never; a calorie target only for a known adult who wants one
     const noTarget = { targetMode: 'none' as const, calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null };
     if (isMinor(p.age)) Object.assign(final, { trackCalories: false, ...noTarget });
-    else if (!p.trackCalories || !adult) Object.assign(final, { trackCalories: p.trackCalories !== false, ...noTarget });
+    else Object.assign(final, { trackCalories: true });
     if (!adult) Object.assign(final, { heightCm: null, weightKg: null });
     if (!adult || !final.goals.includes('weight')) Object.assign(final, { goalWeightKg: null, goalMonths: null });
     const template = buildTemplate(final.trainingDays, final.muscleGroups ?? [], final.trainingTime || null);
@@ -285,13 +285,6 @@ export default function Onboarding() {
                 <T.Caption style={{ marginTop: 8 }}>בגרסת האתר באייפון התזכורות מוצגות בתוך האפליקציה בלבד (מגבלה של iOS לאתרים).</T.Caption>
               </>
             )}
-            {step === 'tracking' && (
-              <>
-                <Q title="לספור קלוריות?" sub="בחירה שלך. אפשר לשנות בכל עת." />
-                <Option icon="flame" label="כן, מעקב קלוריות" desc="קלוריות, חלבון, פחמימות ושומן + אפשרות ״הוסף קלוריות״" selected={!!p.trackCalories} onPress={() => set({ trackCalories: true })} radio />
-                <Option icon="bowl" label="לא, רק יומן ארוחות והרגלים" desc="בלי מספרים – רק מה אכלתי ומתי" selected={!p.trackCalories} onPress={() => set({ trackCalories: false, targetMode: 'none', calorieTarget: null, proteinTarget: null, carbsTarget: null, fatTarget: null })} radio />
-              </>
-            )}
             {step === 'targets' && (
               <>
                 <Q title="איך תרצה להגדיר את היעדים התזונתיים שלך?" sub="לא חובה – אפשר לשנות בכל עת בהגדרות." />
@@ -366,7 +359,7 @@ export default function Onboarding() {
                 <Option icon="list" label="יש לי כבר תפריט תזונה" desc="הכנסה ידנית, הדבקת טקסט או מסמך – עם בדיקה לפני שמירה" selected={p.menuMode === 'have'} onPress={() => set({ menuMode: 'have' })} radio />
                 <Option icon="sparkle" label="בנה לי תוכנית תזונה" desc={isMinor(p.age) ? 'תפריט מגוון ומאוזן לפי ההעדפות והאלרגיות' : 'לפי ההעדפות, השגרה והאלרגיות שלך'} selected={p.menuMode === 'build'} onPress={() => set({ menuMode: 'build' })} radio />
                 <Option icon="clock" label="אכניס תוכנית בהמשך" selected={p.menuMode === 'later'} onPress={() => set({ menuMode: 'later' })} radio />
-                {adult && !!p.trackCalories && <Option icon="flame" label="אני רוצה רק לספור קלוריות" desc="מסלול BASIC – בלי בניית תוכנית" selected={p.menuMode === 'countOnly'} onPress={() => set({ menuMode: 'countOnly' })} radio />}
+                {adult && <Option icon="flame" label="אני רוצה רק לספור קלוריות" desc="מסלול BASIC – בלי בניית תוכנית" selected={p.menuMode === 'countOnly'} onPress={() => set({ menuMode: 'countOnly' })} radio />}
                 {(p.menuMode === 'have' || p.menuMode === 'build') && <T.Caption style={{ marginTop: 8 }}>{p.menuMode === 'build' ? 'התוכנית תיבנה בסוף השאלון. היא נשמרת ונפתחת ב-Premium.' : 'הזנת תפריט קיים זמינה ב-Premium – אחרי ההפעלה תמשיך משם.'}</T.Caption>}
               </>
             )}
@@ -490,7 +483,7 @@ function Building() {
 function Summary({ p }: { p: Profile }) {
   const premium = useApp((s) => hasPremium(s.premium ?? defaultPremium));
   const tmpl = buildTemplate(p.trainingDays, p.muscleGroups ?? [], p.trainingTime || null);
-  const calories = !isMinor(p.age) && !!p.trackCalories;
+  const calories = !isMinor(p.age);
   const freq: Record<string, string> = { rare: 'כמעט אף פעם', monthly: 'פעם-פעמיים בחודש', weekly: 'פעם בשבוע', often: 'כמה פעמים בשבוע' };
   const rows: [IconName, string, string][] = [
     ['dumbbell', 'אימונים', `${p.trainingDays.length} פעמים בשבוע${p.trainingTime ? ` · ${p.trainingTime}` : ''}`],
@@ -619,8 +612,8 @@ function Results({ p }: { p: Profile }) {
       )}
       {act && <Row style={{ justifyContent: 'space-between' }}><T.Muted>רמת פעילות</T.Muted><T.Body>{act}</T.Body></Row>}
       {p.goalWeightKg != null && <Row style={{ justifyContent: 'space-between' }}><T.Muted>משקל יעד</T.Muted><T.Body>{p.goalWeightKg} ק״ג{p.goalMonths ? ` · ${p.goalMonths === 12 ? 'שנה' : p.goalMonths === 1 ? 'חודש' : `${p.goalMonths} חודשים`}` : ''}{pace != null ? ` · ~${pace} ק״ג/שבוע` : ''}</T.Body></Row>}
-      {!!p.trackCalories && <Row style={{ justifyContent: 'space-between' }}><T.Muted>יעד קלוריות</T.Muted><T.Body>{p.calorieTarget ? `${p.calorieTarget.toLocaleString()} קק״ל` : 'לא הוגדר'}</T.Body></Row>}
-      {!!p.trackCalories && <Row style={{ justifyContent: 'space-between' }}><T.Muted>חלבון / פחמימות / שומן</T.Muted><T.Body>{[p.proteinTarget, p.carbsTarget, p.fatTarget].map((x) => x ?? '—').join(' / ')}</T.Body></Row>}
+      {!isMinor(p.age) && <Row style={{ justifyContent: 'space-between' }}><T.Muted>יעד קלוריות</T.Muted><T.Body>{p.calorieTarget ? `${p.calorieTarget.toLocaleString()} קק״ל` : 'לא הוגדר'}</T.Body></Row>}
+      {!isMinor(p.age) && <Row style={{ justifyContent: 'space-between' }}><T.Muted>חלבון / פחמימות / שומן</T.Muted><T.Body>{[p.proteinTarget, p.carbsTarget, p.fatTarget].map((x) => x ?? '—').join(' / ')}</T.Body></Row>}
       <T.Caption>אפשר לערוך את היעדים לפני האישור, ובכל עת בהגדרות. היעדים לא משתנים אוטומטית.</T.Caption>
     </Animated.View>
   );
