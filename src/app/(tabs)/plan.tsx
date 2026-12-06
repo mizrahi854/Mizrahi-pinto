@@ -55,7 +55,7 @@ function PlanScreen() {
 
   return (
     <LightScreen
-      title="אימונים ותכנון"
+      title="תכנון"
       subtitle={`${label} · ${range}`}
       back={false}
       tabBar
@@ -99,11 +99,17 @@ function PlanScreen() {
         <Tap onPress={() => setAnchor(today)} label="חזרה לשבוע הנוכחי"><View style={styles.todayPill}><Icon name="calendar" size={16} color={light.accent} /><Text style={styles.todayText}>חזרה לשבוע הנוכחי</Text></View></Tap>
       )}
 
+      {/* direct entry points to every planning area – one tap each */}
       <View style={styles.quick}>
-        <Quick icon="dumbbell" label="אימון" onPress={() => router.push({ pathname: '/workout', params: { date: week.dates.find((d) => d >= today) ?? start } })} />
-        <Quick icon="bowl" label="ארוחה" onPress={() => router.push({ pathname: '/plan-meal', params: { date: week.dates.find((d) => d >= today) ?? start } })} />
-        <Quick icon="food" label="מסעדה" onPress={() => router.push({ pathname: '/event', params: { type: 'restaurant', date: week.dates.find((d) => d >= today) ?? start } })} />
+        <Quick icon="dumbbell" label="אימונים" onPress={() => router.push({ pathname: '/programs', params: { tab: 'workout' } })} />
+        <Quick icon="bowl" label="תוכנית תזונה" onPress={() => router.push('/menu-plan')} />
         <Quick icon="star" label="שישי-שבת" onPress={() => router.push({ pathname: '/shabbat', params: { week: start } })} />
+        <Quick icon="cloche" label="מסעדות" onPress={() => router.push('/restaurant')} />
+      </View>
+      <View style={styles.quick}>
+        <Quick icon="cart" label="רשימת קניות" onPress={() => router.push('/shopping')} />
+        <Quick icon="alarm" label="תזכורות" onPress={() => router.push('/alarm')} />
+        <Quick icon="plus" label="הוספה לשבוע" onPress={() => setDayMenu(week.dates.find((d) => d >= today) ?? start)} />
       </View>
 
       <View style={styles.progRow}>
@@ -281,7 +287,7 @@ function SumRow({ icon, l, v }: { icon: IconName; l: string; v: string }) {
 
 function Quick({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} label={`הוספת ${label}`} style={{ flex: 1 }}>
+    <Tap onPress={onPress} label={label} style={{ flex: 1 }}>
       <View style={styles.quickBtn}><Icon name={icon} size={22} color={light.accentText} /><Text style={styles.quickText}>{label}</Text></View>
     </Tap>
   );
@@ -313,7 +319,7 @@ const styles = StyleSheet.create({
   hBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   hBtnOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   hBtnText: { fontFamily: fonts.semibold, fontSize: 14, color: '#fff' },
-  nav: { width: 40, height: 52, alignItems: 'center', justifyContent: 'center' },
+  nav: { width: 44, height: 52, alignItems: 'center', justifyContent: 'center' },
   stats: { flex: 1, flexDirection: 'row' },
   heroV: { fontFamily: fonts.bold, fontSize: 24, color: '#fff', fontVariant: ['tabular-nums'] },
   heroL: { fontFamily: fonts.regular, fontSize: 12, color: 'rgba(255,255,255,0.75)' },
@@ -331,7 +337,7 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 },
   check: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: '#D0D1D4', alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: '#1F7A4D', borderColor: '#1F7A4D' },
-  link: { fontFamily: fonts.semibold, fontSize: 14, color: light.accentText, paddingVertical: 10 },
+  link: { fontFamily: fonts.semibold, fontSize: 14, color: light.accentText, paddingVertical: 12, minHeight: 44, minWidth: 44 },
   sumRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tool: { minHeight: 56, borderRadius: radius.md, backgroundColor: light.card, borderWidth: 1.5, borderColor: 'rgba(194,65,12,0.25)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 },
   toolText: { fontFamily: fonts.semibold, fontSize: 14, color: light.text, textAlign: 'center', flexShrink: 1 },

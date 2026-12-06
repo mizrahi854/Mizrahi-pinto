@@ -5,7 +5,8 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLG, Stop } from 'react-native-svg';
-import { useApp } from '@/store/useApp';
+import { useApp, findFood } from '@/store/useApp';
+import { ProductImage } from '@/components/ProductImage';
 import { useDay, useWeek, useNextWorkout, useMeals } from '@/store/selectors';
 import { HeroBackdrop, LogoMark, useScreenWidth } from '@/components/Brand';
 import { Glass, GlassIcon, ProgressRing, Bar } from '@/components/glass';
@@ -69,6 +70,11 @@ export default function Home() {
   const cs = challenge ? challengeStats(challenge) : null;
   const nextReminder = reminders.filter((r) => r.enabled).map((r) => r.time).sort()[0];
   const waterTarget = profile.waterTargetMl || 3000;
+  const userFoods = useApp((st) => st.foods);
+  const recentIds = useApp((st) => st.recentFoodIds);
+  const plannedMeals = useApp((st) => st.plannedMeals);
+  const recent = useMemo(() => recentIds.map((id) => findFood(id, userFoods)).filter((f): f is NonNullable<typeof f> => !!f).slice(0, 3), [recentIds, userFoods]);
+  const nextMeal = useMemo(() => plannedMeals.filter((m) => !m.eatenAt && m.date >= today).sort((a, b) => (a.date + a.meal).localeCompare(b.date + b.meal))[0], [plannedMeals, today]);
 
   const done = (wk: PlannedWorkout) => {
     complete(wk.id);
@@ -94,7 +100,7 @@ export default function Home() {
 
           <View style={s.greet}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Icon name={hour >= 6 && hour < 18 ? 'sun' : 'moon'} size={26} color={colors.accent} />
+              <Icon name={hour >= 5 && hour < 17 ? 'sun' : 'moon'} size={26} color={colors.accent} />
               <Text style={s.hello}>{greeting()}{firstName ? `, ${firstName}` : ''}</Text>
             </View>
             <Text style={s.helloSub}>{SUB[new Date().getDate() % SUB.length]}</Text>
@@ -130,6 +136,13 @@ export default function Home() {
                   </ProgressRing>
                 </View>
               </Glass>
+            </Animated.View>
+
+            {/* ---------- THREE ADD ACTIONS (same engine as the + sheet and the diary) ---------- */}
+            <Animated.View entering={enter(1)} style={s.actions}>
+              <Action icon="bowl" title="הוסף ארוחה" sub="כמה מאכלים יחד" primary onPress={() => router.push('/basket')} />
+              <Action icon="barcode" title="הוסף מאכל" sub="חיפוש או ברקוד" onPress={() => router.push({ pathname: '/foods', params: { focus: '1' } })} />
+              <Action icon={day.calories ? 'flame' : 'edit'} title={day.calories ? 'הוסף קלוריות' : 'הזנה ידנית'} sub={day.calories ? 'מספר בלבד' : 'שם המאכל'} onPress={() => router.push('/add-calories')} />
             </Animated.View>
 
             {/* ---------- MISSED ---------- */}
@@ -203,18 +216,47 @@ export default function Home() {
                     );
                   })}
                 </View>
-                {day.calories && (
-                  <Tap onPress={() => router.push('/add-calories')} label="הזנה מהירה של קלוריות">
-                    <View style={s.quickKcal}>
-                      <Icon name="flame" size={20} color={colors.accent} />
-                      <Text style={s.quickKcalText}>הזנה מהירה של קלוריות</Text>
-                      <View style={{ flex: 1 }} />
-                      <Text style={s.quickKcalHint}>בלי ליצור מוצר</Text>
-                    </View>
-                  </Tap>
-                )}
               </Glass>
             </Animated.View>
+
+            {/* ---------- RECENT FOODS ---------- */}
+            {recent.length > 0 && (
+              <Glass>
+                <View style={s.rowHead}>
+                  <Icon name="clock" size={22} color={colors.accent} />
+                  <Text style={s.cardTitle}>המאכלים האחרונים</Text>
+                  <View style={{ flex: 1 }} />
+                  <Tap onPress={() => router.push('/foods')} label="כל המאכלים האחרונים"><Text style={s.link}>הכול</Text></Tap>
+                </View>
+                {recent.map((f) => (
+                  <Tap key={f.id} onPress={() => router.push({ pathname: '/food/[id]', params: { id: f.id } })} label={`${f.name}${f.per100?.kcal != null && day.calories ? `, ${Math.round(f.per100.kcal)} קלוריות ל-100 גרם` : ''}. לבחירת כמות והוספה`}>
+                    <View style={s.recentRow}>
+                      <ProductImage food={f} size="thumb" style={s.recentImg} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.recentName} numberOfLines={1}>{f.name}</Text>
+                        {day.calories && f.per100?.kcal != null && <Text style={s.small}>{Math.round(f.per100.kcal)} קק״ל ל-100 ג׳</Text>}
+                      </View>
+                      <View style={s.addSmall}><Icon name="plus" size={20} color={colors.accent} strokeWidth={2.4} /></View>
+                    </View>
+                  </Tap>
+                ))}
+              </Glass>
+            )}
+
+            {/* ---------- NEXT PLANNED MEAL (Premium) ---------- */}
+            {premium && nextMeal && (
+              <Glass onPress={() => router.push({ pathname: '/plan-meal', params: { id: nextMeal.id } })} label={`הארוחה המתוכננת הבאה: ${nextMeal.title}, ${prettyDate(nextMeal.date)}`}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Icon name="cloche" size={24} color={colors.accent} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.small}>הארוחה המתוכננת הבאה</Text>
+                    <Text style={s.cardTitle} numberOfLines={1}>{nextMeal.title}</Text>
+                    <Text style={s.small}>{prettyDate(nextMeal.date)} · {nextMeal.items.length} מאכלים</Text>
+                  </View>
+                  {nextMeal.date === today && <Pill icon="check" label="אכלתי" primary onPress={() => { useApp.getState().eatPlannedMeal(nextMeal.id); haptic.success(); toast('נוסף ליומן'); }} />}
+                </View>
+              </Glass>
+            )}
 
             {/* ---------- WEEK BALANCE (Premium) ---------- */}
             {premium && <Animated.View entering={enter(3)}>
@@ -333,6 +375,18 @@ function Short({ icon, title, sub, onPress, progress }: { icon: IconName; title:
   );
 }
 
+function Action({ icon, title, sub, onPress, primary }: { icon: IconName; title: string; sub: string; onPress: () => void; primary?: boolean }) {
+  return (
+    <Tap onPress={() => { haptic.select(); onPress(); }} label={`${title}. ${sub}`} style={{ flex: 1 }}>
+      <View style={[s.action, primary && s.actionOn]}>
+        <Icon name={icon} size={28} color={primary ? colors.textOnAccent : colors.accent} strokeWidth={1.9} />
+        <Text style={[s.actionTitle, primary && { color: colors.textOnAccent }]} numberOfLines={1}>{title}</Text>
+        <Text style={[s.actionSub, primary && { color: 'rgba(255,255,255,0.85)' }]} numberOfLines={1}>{sub}</Text>
+      </View>
+    </Tap>
+  );
+}
+
 function Pill({ icon, label, onPress, primary }: { icon: IconName; label: string; onPress: () => void; primary?: boolean }) {
   return (
     <Tap onPress={onPress} label={label}>
@@ -406,6 +460,16 @@ const s = StyleSheet.create({
   balance: { fontFamily: fonts.bold, fontSize: 28, color: colors.accent, fontVariant: ['tabular-nums'] },
   small: { fontFamily: fonts.regular, fontSize: 13, color: colors.text2 },
   dayLbl: { fontFamily: fonts.regular, fontSize: 12, color: colors.text2 },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: { minHeight: 104, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 6, backgroundColor: 'rgba(40,42,46,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  actionOn: { backgroundColor: colors.accent, borderColor: 'rgba(255,210,170,0.6)' },
+  actionTitle: { fontFamily: fonts.bold, fontSize: 15.5, color: colors.text },
+  actionSub: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.text2 },
+  link: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent, paddingHorizontal: 8, paddingVertical: 12 },
+  recentRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 4 },
+  recentImg: { width: 48, height: 48, borderRadius: 12 },
+  recentName: { fontFamily: fonts.semibold, fontSize: 15.5, color: colors.text },
+  addSmall: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(245,121,37,0.14)', borderWidth: 1, borderColor: 'rgba(245,121,37,0.4)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   shortWrap: { width: '50%', padding: 5 },
   short: { minHeight: 96, borderRadius: 22, paddingVertical: 14 },

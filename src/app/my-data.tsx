@@ -86,7 +86,8 @@ export default function MyData() {
             {profile.goalWeightKg != null && <Row style={{ justifyContent: 'space-between' }}><T.Body>משקל יעד</T.Body><T.Body>{profile.goalWeightKg} ק״ג{profile.goalMonths ? ` · ${profile.goalMonths === 12 ? 'שנה' : profile.goalMonths === 1 ? 'חודש' : `${profile.goalMonths} חודשים`}` : ''}</T.Body></Row>}
             <T.Caption>BMI מחושב תמיד מהגובה והמשקל העדכניים – לא מוזן ידנית. אלה הערכות בלבד ואינן אבחנה רפואית; BMI לבדו אינו קובע מצב בריאותי.</T.Caption>
           </Card>
-          <ListItem icon="calc" title="חשב BMI ונתוני אנרגיה מחדש" subtitle={calcOk ? 'BMI, BMR ו-TDEE עם הסברים' : 'מחשבונים מתקדמים – Premium'} right={calcOk ? undefined : <Badge text="Premium" />} onPress={() => router.push(calcOk ? '/tools' : '/premium')} />
+          <Button title="חשב BMI מחדש" icon="calc" onPress={() => router.push('/bmi')} style={{ marginTop: space.sm }} />
+          <ListItem icon="flame" title="מחשבוני אנרגיה (BMR · TDEE)" subtitle={calcOk ? 'הערכת צריכת אנרגיה עם הסברים' : 'מחשבונים מתקדמים – Premium'} right={calcOk ? undefined : <Badge text="Premium" />} onPress={() => router.push(calcOk ? '/tools' : '/premium')} />
         </Section>
       ) : (
         <T.Caption style={{ marginTop: space.md }}>מתחת לגיל 18 לא מוצגים BMI של מבוגרים וחישובי הגבלה קלורית. ההתמקדות היא בארוחות מאוזנות, פעילות והתמדה.</T.Caption>

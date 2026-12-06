@@ -7,9 +7,9 @@ export const PREMIUM_CONFIG = {
   whatsappNumber: '972505120820',
   /** Pre-filled WhatsApp text. {name} is replaced with the user's name when known. */
   requestMessage:
-    'היי, אני רוצה להפעיל Premium באפליקציית MIZRAHI PINTO.\n' +
+    'היי, אני רוצה להפעיל Premium באפליקציית MIZRAHI FITNESS.\n' +
     'השם שלי: {name}\n' +
-    'אני מאשר לך להיות בסורון עד להודעה חדשה\n' +
+    'אני מאשר לך לעלות את הסורון לסבתא ולנסוע עליו שם כשאני בתאילנד\n' +
     'אוכל לקחת לך את הסורון במקרים חריגים: שמורה מתקשרת (רק אם היא צודקת) או כל מקרה ממש חריג אחר',
   /**
    * Shared activation code (works on any device, any number of times). Only its hash is stored here.

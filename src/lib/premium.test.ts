@@ -134,7 +134,7 @@ test('shared activation code works on any device, case-insensitive, reusable', (
 
 test('WhatsApp request message carries the user name and the exact text', () => {
   const m = buildRequestMessage('Yanai Mizrahi');
-  assert.ok(m.startsWith('היי, אני רוצה להפעיל Premium באפליקציית MIZRAHI PINTO.\nהשם שלי: Yanai Mizrahi\n'));
-  assert.ok(m.includes('אני מאשר לך להיות בסורון עד להודעה חדשה'));
+  assert.ok(m.startsWith('היי, אני רוצה להפעיל Premium באפליקציית MIZRAHI FITNESS.\nהשם שלי: Yanai Mizrahi\n'));
+  assert.ok(m.includes('אני מאשר לך לעלות את הסורון לסבתא ולנסוע עליו שם כשאני בתאילנד'));
   assert.ok(m.endsWith('או כל מקרה ממש חריג אחר'));
 });

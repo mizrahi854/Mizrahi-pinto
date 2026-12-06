@@ -38,7 +38,7 @@ const POPULAR = ['f037', 'f026', 'f002', 'f019', 'f032', 'f013', 'f050', 'f073',
 
 /** 17 Product gallery + 18 search – approved light "הוסף מזון" screen */
 export default function Foods() {
-  const params = useLocalSearchParams<{ meal?: string; date?: string; focus?: string }>();
+  const params = useLocalSearchParams<{ meal?: string; date?: string; focus?: string; cat?: string }>();
   const insets = useSafeAreaInsets();
   const entries = useApp((s) => s.entries);
   const basket = useApp((s) => s.basket);
@@ -54,7 +54,7 @@ export default function Foods() {
   const addFoodToLog = useApp((s) => s.addFoodToLog);
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
-  const [cat, setCat] = useState('all');
+  const [cat, setCat] = useState(() => (params.cat && CATS.some((c) => c.key === params.cat) ? params.cat : 'all'));
   const [remote, setRemote] = useState<Food[]>([]);
   const [remoteState, setRemoteState] = useState<'idle' | 'loading' | 'error' | 'done'>('idle');
   const abort = useRef<AbortController | null>(null);

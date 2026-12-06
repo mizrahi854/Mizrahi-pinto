@@ -147,7 +147,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const header = (title || back || right) && (
     <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-      <View style={styles.headerSide}>{back && <IconButton icon="chevronBack" label="חזרה" onPress={() => goBack()} size={40} />}</View>
+      <View style={styles.headerSide}>{back && <IconButton icon="chevronBack" label="חזרה" onPress={() => goBack()} size={44} />}</View>
       <View style={{ flex: 1, alignItems: 'center' }}>
         {title && <Text accessibilityRole="header" style={styles.headerTitle} numberOfLines={1}>{title}</Text>}
         {subtitle && <Text style={styles.headerSub} numberOfLines={1}>{subtitle}</Text>}
@@ -232,7 +232,7 @@ export function Field({ label, error, style, ...props }: TextInputProps & { labe
 export function Stepper({ value, onChange, step = 1, min = 0, max = 99999, unit, label }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; label: string }) {
   return (
     <View style={styles.stepper} accessibilityLabel={label} accessibilityValue={{ text: `${value} ${unit ?? ''}` }}>
-      <IconButton icon="minus" label={`הפחת ${label}`} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))} size={40} />
+      <IconButton icon="minus" label={`הפחת ${label}`} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))} size={44} />
       <TextInput
         value={String(value)}
         onChangeText={(t) => { const n = Number(t.replace(/[^\d.]/g, '')); if (isFinite(n)) onChange(Math.min(max, n)); }}
@@ -241,7 +241,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 99999, unit,
         accessibilityLabel={label}
       />
       {unit ? <Text style={[type.label, { color: colors.text2 }]}>{unit}</Text> : null}
-      <IconButton icon="plus" label={`הוסף ${label}`} onPress={() => onChange(Math.min(max, +(value + step).toFixed(2)))} size={40} />
+      <IconButton icon="plus" label={`הוסף ${label}`} onPress={() => onChange(Math.min(max, +(value + step).toFixed(2)))} size={44} />
     </View>
   );
 }

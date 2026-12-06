@@ -145,7 +145,7 @@ const PROFILE = { name: 'דני', age: 30, language: 'he', goals: ['strength'], 
     const opened = await p.evaluate(() => window.__opened);
     const url = opened[opened.length - 1] || '';
     const text = decodeURIComponent((url.split('text=')[1] || ''));
-    ok('25. פתיחת WhatsApp עם ההודעה הנכונה', msgShown > 0 && url.startsWith('https://wa.me/972505120820?text=') && text.includes('Premium') && text.includes('השם שלי: דני') && text.includes('בסורון'), url.slice(0, 60) + '…');
+    ok('25. פתיחת WhatsApp עם ההודעה הנכונה', msgShown > 0 && url.startsWith('https://wa.me/972505120820?text=') && text.includes('Premium') && text.includes('השם שלי: דני') && text.includes('לעלות את הסורון לסבתא'), url.slice(0, 60) + '…');
   });
 
   await step('26. מצב ממתין לאישור', async () => {

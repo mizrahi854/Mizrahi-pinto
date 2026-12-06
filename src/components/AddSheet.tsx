@@ -16,6 +16,8 @@ import { useReduceTransparency } from '@/lib/a11y';
 import { colors, fonts } from '@/theme/tokens';
 import { isMinor } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
+import { useCan } from './Gate';
+import type { IconName } from './Icon';
 
 const INK = '#131416';
 const MUTED = '#55575C';
@@ -36,6 +38,7 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
   const calories = useApp((s) => !isMinor(s.profile.age));
   const setLogCtx = useApp((s) => s.setLogCtx);
   React.useEffect(() => { setLogCtx(date, meal); }, [date, meal, setLogCtx]);
+  const premium = useCan('weeklyPlanner');
   const close = () => goBack();
   const drag = useDragToClose(close);
   const go = (href: any) => { goBack(); setTimeout(() => router.push(href), 40); };
@@ -101,6 +104,27 @@ export function AddSheet({ planning, pMeal, pDate }: { planning?: boolean; pMeal
               <Text style={st.when}>{prettyDate(date)}</Text>
             </ScrollView>
 
+            {/* secondary actions – only what this user can actually open */}
+            <View style={st.hr} />
+            <View style={st.grid}>
+              {([
+                { icon: 'barcode', title: 'סריקת ברקוד', href: { pathname: '/barcode', params: { meal, date } } },
+                premium && { icon: 'camera', title: 'צילום ארוחה', href: { pathname: '/meal-photo', params: { meal, date } } },
+                { icon: 'star', title: 'מוצרים מועדפים', href: { pathname: '/foods', params: { cat: 'fav', meal, date } } },
+                { icon: 'list', title: 'ארוחות שמורות', href: { pathname: '/saved-meals', params: { meal, date } } },
+                premium && { icon: 'dumbbell', title: 'הוספת אימון', href: { pathname: '/workout', params: { date } } },
+                premium && { icon: 'alarm', title: 'הוספת תזכורת', href: { pathname: '/alarm', params: { new: '1' } } },
+              ].filter(Boolean) as { icon: IconName; title: string; href: any }[]).map((a) => (
+                <View key={a.title} style={st.tileWrap}>
+                  <Tap onPress={() => go(a.href)} label={a.title}>
+                    <View style={st.tile}>
+                      <Icon name={a.icon} size={26} color={colors.accentButton} strokeWidth={1.8} />
+                      <Text style={st.tileTitle} numberOfLines={2}>{a.title}</Text>
+                    </View>
+                  </Tap>
+                </View>
+              ))}
+            </View>
           </ScrollView>
         </View>
       </Animated.View>
@@ -134,8 +158,8 @@ const st = StyleSheet.create({
   when: { fontFamily: fonts.regular, fontSize: 13, color: MUTED, paddingHorizontal: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   tileWrap: { width: '33.333%', padding: 5 },
-  tile: { minHeight: 132, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', ...glassTile },
-  tileTitle: { fontFamily: fonts.bold, fontSize: 15.5, color: INK, textAlign: 'center' },
+  tile: { minHeight: 88, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', ...glassTile },
+  tileTitle: { fontFamily: fonts.bold, fontSize: 14, color: INK, textAlign: 'center' },
   tileSub: { fontFamily: fonts.regular, fontSize: 12.5, color: MUTED, textAlign: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 6 },
   recent: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingStart: 8, paddingEnd: 6, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)' },

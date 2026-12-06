@@ -32,6 +32,15 @@ export default function Tools() {
         <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: 'rgba(245,245,245,0.8)' }}>{adult && bmi ? `BMI לפי הפרופיל · ${bmi.category}` : adult ? 'הזן גובה ומשקל לחישוב' : 'כלים מותאמי גיל'}</Text>
       </View>
     }>
+      {adult && (
+        <Tap onPress={() => router.push('/bmi')} label="מחשבון BMI – מסך ייעודי">
+          <LCard style={[styles.link, { marginBottom: space.md }]}>
+            <Icon name="body" size={26} color={light.accent} />
+            <View style={{ flex: 1 }}><Text style={ls.bodyStrong}>מחשבון BMI</Text><Text style={ls.muted}>גובה ומשקל בסרגל, תוצאה, מד והסבר</Text></View>
+            <Icon name="chevronBack" size={18} color={light.text2} />
+          </LCard>
+        </Tap>
+      )}
       <Segmented value={tab} onChange={setTab} options={[...(adult ? [{ key: 'body' as Tab, label: 'גוף ואנרגיה' }] : []), { key: 'food', label: 'ערכים לפי כמות' }, { key: 'portions', label: 'גרמים ומנות' }]} />
       {!adult && (
         <View style={{ marginTop: space.md }}>
