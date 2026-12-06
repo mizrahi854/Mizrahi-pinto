@@ -61,7 +61,7 @@ export default function Help() {
           ))}
         </Card>
       </Section>
-      <T.Caption style={{ textAlign: 'center', marginTop: space.lg }}>MIZRAHI FITNESS · גרסה 2.0.0</T.Caption>
+      <T.Caption style={{ textAlign: 'center', marginTop: space.lg }}>MIZRAHI FITNESS · גרסה 4.0</T.Caption>
     </Screen>
   );
 }

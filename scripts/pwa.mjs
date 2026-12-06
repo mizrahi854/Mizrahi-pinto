@@ -90,7 +90,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match(BASE + '/index.html')));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => caches.match(BASE + '/index.html')));
     return;
   }
   if (url.origin === location.origin && url.pathname.startsWith(BASE + '/data/')) {
@@ -116,7 +116,7 @@ self.addEventListener('fetch', (e) => {
   }
 });
 `);
-html = html.replace('</body>', `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('${BASE}/sw.js',{scope:'${BASE}/'}).then(function(r){r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__mpReloaded){window.__mpReloaded=1;location.reload()}})})}</script></body>`);
+html = html.replace('</body>', `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('${BASE}/sw.js',{scope:'${BASE}/'}).then(function(r){r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__mpReloaded){window.__mpReloaded=1;location.reload()}})})}(function(){var cur=(document.querySelector('script[src*="/entry-"]')||{}).src||'';cur=cur.split('/').pop();var busy=0;function check(){if(busy||!cur||!navigator.onLine)return;busy=1;fetch('${BASE}/index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/entry-[a-f0-9]+\\.js/);busy=0;if(m&&m[0]!==cur&&!window.__mpReloaded){window.__mpReloaded=1;var go=function(){location.reload()};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){busy=0})}window.addEventListener('load',function(){setTimeout(check,1500)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,600000)})();</script></body>`);
 writeFileSync(`${DIST}/index.html`, html);
 writeFileSync(`${DIST}/404.html`, html);
 writeFileSync(`${DIST}/.nojekyll`, '');
