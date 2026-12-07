@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, ScrollView, Text, StyleSheet, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { View, ScrollView, Text, StyleSheet, Pressable, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { colors, fonts } from '@/theme/tokens';
 import { haptic } from '@/lib/haptics';
 import { pad } from '@/lib/dates';
@@ -32,10 +32,11 @@ export function Wheel({ values, value, onChange, label, wide }: { values: number
       }}>
       <View pointerEvents="none" style={styles.highlight} />
       <ScrollView ref={ref} showsVerticalScrollIndicator={false} snapToInterval={ITEM} decelerationRate="fast" onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingVertical: ITEM * 2 }}>
-        {values.map((v) => (
-          <View key={v} style={{ height: ITEM, alignItems: 'center', justifyContent: 'center' }}>
+        {values.map((v, i) => (
+          // tap a number to pick it (mouse users on desktop, and a precise alternative to flicking)
+          <Pressable key={v} onPress={() => { last.current = i; haptic.select(); onChange(v); ref.current?.scrollTo({ y: i * ITEM, animated: true }); }} accessibilityElementsHidden importantForAccessibility="no" style={{ height: ITEM, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[styles.txt, v === value && styles.txtOn]}>{pad(v)}</Text>
-          </View>
+          </Pressable>
         ))}
       </ScrollView>
     </View>

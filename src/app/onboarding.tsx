@@ -188,6 +188,7 @@ export default function Onboarding() {
             )}
             {step === 'age' && (
               <>
+                <AgeDefault age={p.age} set={set} />
                 <Q title="בן/בת כמה את/ה?" />
                 <View style={{ marginTop: space.md }}>
                   <Wheel wide values={AGES} value={p.age ?? 25} onChange={(age) => set({ age })} label="גיל" />
@@ -655,3 +656,9 @@ const styles = StyleSheet.create({
   day: { width: 44, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.glass },
   dayOn: { backgroundColor: colors.accent, borderColor: colors.accentLight },
 });
+
+/** The wheel shows 25 before the user moves it – store exactly what is shown, so "המשך" works and the saved age matches the screen. */
+function AgeDefault({ age, set }: { age: number | null; set: (v: Partial<Profile>) => void }) {
+  React.useEffect(() => { if (age == null) set({ age: 25 }); }, [age, set]);
+  return null;
+}
