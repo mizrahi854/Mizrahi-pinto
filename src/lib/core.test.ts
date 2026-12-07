@@ -43,14 +43,14 @@ test('negative / invalid inputs are rejected', () => {
   assert.equal(validateNutrients({ kcal: '' }).value.kcal, null);
 });
 
-test('maintenance estimate is adults-only and returns a range', () => {
-  assert.equal(estimateMaintenance({ age: 16, heightCm: 170, weightKg: 60, sex: 'male', activity: 'moderate' }), null);
+test('maintenance estimate works for every age and returns a range', () => {
+  assert.ok(estimateMaintenance({ age: 16, heightCm: 170, weightKg: 60, sex: 'male', activity: 'moderate' }));
   const e = estimateMaintenance({ age: 30, heightCm: 180, weightKg: 80, sex: 'male', activity: 'moderate' })!;
   // Mifflin: 10*80 + 6.25*180 - 5*30 + 5 = 1780 ; ×1.55 = 2759
   assert.equal(e.bmr, 1780);
   assert.equal(e.mid, 2760);
   assert.ok(e.low < e.mid && e.mid < e.high);
-  assert.equal(isAdult(17), false);
+  assert.equal(isAdult(14), true, 'no age restrictions');
   assert.equal(isAdult(18), true);
   const m = defaultMacros(2000, 70);
   assert.ok(m.protein * 4 + m.carbs * 4 + m.fat * 9 <= 2010);
@@ -195,7 +195,7 @@ test('migration v1→v2 keeps entries and converts sessions, schedule and meal p
   assert.equal(v2.plannedMeals[0].title, RECIPES[0]!.name);
   assert.equal(v2.sessions, undefined);
   assert.equal(v2.profile.trackCalories, true);
-  assert.equal(tracksCalories({ age: 16, trackCalories: true, targetMode: 'calculated' }), false, 'minors never track calories');
+  assert.equal(tracksCalories({ age: 16, trackCalories: true, targetMode: 'calculated' }), true, 'every age tracks calories');
 });
 
 test('Tzameret: official values, portions, Israeli & Shabbat dishes', () => {
@@ -222,10 +222,10 @@ test('free-text meal description is matched locally (no AI) with quantities', ()
   assert.equal(unknown[0]!.food, null, 'no guess when nothing matches');
 });
 
-test('calculators: adult BMI only, portion conversion', async () => {
+test('calculators: BMI for every age, portion conversion', async () => {
   const { bmiAdult, gramsToPortions } = await import('./nutrition');
   assert.deepEqual(bmiAdult({ age: 30, heightCm: 180, weightKg: 81 }), { value: 25, category: 'עודף משקל' });
-  assert.equal(bmiAdult({ age: 15, heightCm: 170, weightKg: 60 }), null, 'no adult BMI category for minors');
+  assert.deepEqual(bmiAdult({ age: 15, heightCm: 170, weightKg: 60 }), { value: 20.8, category: 'טווח תקין' }, 'same BMI for every age');
   assert.equal(gramsToPortions(150, 49.5), 3.03);
 });
 
@@ -277,12 +277,12 @@ test('ready-made programs: workouts on the chosen weekdays, menus built only fro
   }
 });
 
-test('calories are the default view; only a known minor gets the meals-only view', async () => {
+test('calories are the view for every age', async () => {
   const { tracksCalories, migrateState } = await import('../store/defaults');
   assert.equal(tracksCalories({ age: null, trackCalories: undefined, targetMode: 'none' } as any), true, 'unknown age counts calories');
   assert.equal(tracksCalories({ age: 30, trackCalories: true, targetMode: 'none' } as any), true);
-  assert.equal(tracksCalories({ age: 15, trackCalories: true, targetMode: 'auto' } as any), false, 'never for under 18');
+  assert.equal(tracksCalories({ age: 15, trackCalories: true, targetMode: 'auto' } as any), true, 'same for under 18');
   const migrated = migrateState({ profile: { age: null, trackCalories: false } }, 2);
   assert.equal(migrated.profile.trackCalories, true, 'old meals-only default switches to calories');
-  assert.equal(migrateState({ profile: { age: 16, trackCalories: false } }, 2).profile.trackCalories, false);
+  assert.equal(migrateState({ profile: { age: 16, trackCalories: false } }, 2).profile.trackCalories, true);
 });

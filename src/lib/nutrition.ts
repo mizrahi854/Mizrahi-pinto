@@ -57,14 +57,14 @@ export const ACTIVITY_FACTORS: Record<Profile['activity'], { f: number; label: s
 };
 
 /**
- * Maintenance estimate for adults (18+) only, using Mifflin-St Jeor (1990):
+ * Maintenance estimate (any age), using Mifflin-St Jeor (1990):
  *   BMR = 10·kg + 6.25·cm − 5·age + s, s = +5 (male) / −161 (female)
  *   TDEE = BMR × activity factor
  * Returned as a ±10% range because individual variation is large.
  * No automatic deficit is applied.
  */
 export function estimateMaintenance(p: { age: number | null; heightCm: number | null; weightKg: number | null; sex: 'male' | 'female' | null; activity: Profile['activity'] }) {
-  if (!p.age || p.age < 18 || !p.heightCm || !p.weightKg || !p.sex) return null;
+  if (!p.age || !p.heightCm || !p.weightKg || !p.sex) return null;
   if (p.heightCm < 120 || p.heightCm > 230 || p.weightKg < 35 || p.weightKg > 300) return null;
   const s = p.sex === 'male' ? 5 : -161;
   const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + s;
@@ -81,15 +81,17 @@ export function defaultMacros(kcal: number, weightKg: number | null) {
   return { protein, fat, carbs };
 }
 
-export const isAdult = (age: number | null | undefined) => typeof age === 'number' && age >= 18;
-/** only a known age under 18 blocks calorie counting (unknown age = the default calorie view, but never a target) */
-export const isMinor = (age: number | null | undefined) => typeof age === 'number' && age < 18;
+/** Every age gets the same features (calorie counting, targets, BMI, BMR/TDEE) – no age-based restrictions. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const isAdult = (_age?: number | null) => true;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const isMinor = (_age?: number | null) => false;
 
 export const fmt = (v: number | null | undefined, unit = '') => (v == null ? '—' : `${Math.round(v * 10) / 10}${unit}`);
 
-/** Adult BMI (WHO categories). Returns null under 18 – children need age/sex growth charts, not adult cut-offs. */
+/** BMI (WHO categories) – same calculation for every age. */
 export function bmiAdult(p: { age: number | null; heightCm: number | null; weightKg: number | null }) {
-  if (!isAdult(p.age) || !p.heightCm || !p.weightKg || p.heightCm < 120 || p.heightCm > 230 || p.weightKg < 30 || p.weightKg > 300) return null;
+  if (!p.heightCm || !p.weightKg || p.heightCm < 120 || p.heightCm > 230 || p.weightKg < 30 || p.weightKg > 300) return null;
   const v = Math.round((p.weightKg / (p.heightCm / 100) ** 2) * 10) / 10;
   const category = v < 18.5 ? 'תת-משקל' : v < 25 ? 'טווח תקין' : v < 30 ? 'עודף משקל' : 'השמנה';
   return { value: v, category };

@@ -6,24 +6,22 @@ import { Screen, Card, Button, T, Row, toast } from '@/components/ui';
 import { RulerPicker } from '@/components/RulerPicker';
 import { BmiGauge } from '@/components/BmiGauge';
 import { DotNumber } from '@/components/DotMatrix';
-import { Icon } from '@/components/Icon';
 import { useApp } from '@/store/useApp';
-import { bmiAdult, isAdult } from '@/lib/nutrition';
+import { bmiAdult } from '@/lib/nutrition';
 import { dateKey } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { colors, fonts, space } from '@/theme/tokens';
 
 const EXPLAIN: Record<string, string> = {
   'תת-משקל': 'התוצאה נמוכה מ-18.5. אם יש ירידה לא מתוכננת במשקל או עייפות – כדאי להתייעץ עם רופא/ה.',
-  'טווח תקין': 'התוצאה בטווח 18.5–24.9, הטווח שמוגדר תקין למבוגרים.',
+  'טווח תקין': 'התוצאה בטווח 18.5–24.9, הטווח שמוגדר תקין.',
   'עודף משקל': 'התוצאה בטווח 25–29.9. אצל אנשים עם הרבה מסת שריר המדד עשוי להיות גבוה בלי עודף שומן.',
   'השמנה': 'התוצאה 30 ומעלה. מומלץ לשוחח עם רופא/ה או דיאטן/ית על התמונה המלאה – לא רק על המספר.',
 };
 
 /**
- * Dedicated adult BMI calculator (reached from the questionnaire, Profile › מחשבונים וכלים, and Settings › הנתונים והיעדים שלי).
+ * Dedicated BMI calculator (reached from the questionnaire, Profile › מחשבונים וכלים, and Settings › הנתונים והיעדים שלי).
  * Rulers with ticks + manual entry, explicit "חשב" step, visual scale, explanation and limits, optional save.
- * Under 18 the adult classification is never shown.
  */
 export default function BmiScreen() {
   const profile = useApp((s) => s.profile);
@@ -31,28 +29,10 @@ export default function BmiScreen() {
   const upsertMeasurement = useApp((s) => s.upsertMeasurement);
   const measurements = useApp((s) => s.measurements);
   const reduce = useReducedMotion();
-  const adult = isAdult(profile.age);
   const [h, setH] = useState(profile.heightCm ?? 170);
   const [w, setW] = useState(profile.weightKg ?? 70);
   const [shown, setShown] = useState<{ value: number; category: string } | null>(null);
   const [saved, setSaved] = useState(false);
-
-  if (!adult) {
-    return (
-      <Screen title="מחשבון BMI">
-        <Card>
-          <Icon name="body" size={40} />
-          <T.H style={{ marginTop: space.sm }}>המחשבון מיועד למבוגרים</T.H>
-          <T.Body style={{ marginTop: space.sm }}>
-            {profile.age == null
-              ? 'כדי להשתמש במחשבון צריך לעדכן גיל בפרטים האישיים.'
-              : 'מתחת לגיל 18 לא משתמשים בסיווג BMI של מבוגרים. הערכת גדילה בגילים האלה נעשית לפי עקומות גדילה ובליווי רופא/ה.'}
-          </T.Body>
-          {profile.age == null && <Button title="עדכון פרטים" onPress={() => router.push('/my-data')} style={{ marginTop: space.md }} />}
-        </Card>
-      </Screen>
-    );
-  }
 
   const calc = () => {
     const r = bmiAdult({ age: profile.age, heightCm: h, weightKg: w });
@@ -73,7 +53,7 @@ export default function BmiScreen() {
   const last = [...measurements].reverse().find((m) => m.weightKg);
 
   return (
-    <Screen title="מחשבון BMI" subtitle="מדד מסת גוף למבוגרים">
+    <Screen title="מחשבון BMI" subtitle="מדד מסת גוף">
       <Card>
         <T.H>גובה</T.H>
         <RulerPicker min={120} max={230} step={1} value={h} onChange={(v) => { setH(v); setShown(null); }} unit="ס״מ" label="גובה" />

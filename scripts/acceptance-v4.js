@@ -119,13 +119,17 @@ const PREMIUM = { status: 'PREMIUM_ACTIVE', source: 'code', activatedAt: Date.no
     ok('8. BMI נגיש משלושה מקומות', fromSettings && fromTools, 'שאלון (מסך תוצאות) · פרופיל › מחשבונים › BMI · הגדרות › הנתונים והיעדים שלי › חשב BMI מחדש');
   });
 
-  await step('9. מתחת לגיל 18 – אין סיווג BMI של מבוגרים', async () => {
-    await seed(base({ profile: { ...PROFILE, age: 15, calorieTarget: null, trackCalories: false } })); await go('/bmi', 2500);
-    const noCalc = (await btn('חשב BMI').count()) === 0;
-    const note = await p.getByText('מתחת לגיל 18 לא משתמשים בסיווג BMI', { exact: false }).count();
+  await step('9. כל גיל – אותם פיצ׳רים (גיל 15)', async () => {
+    await seed(base({ profile: { ...PROFILE, age: 15, trackCalories: false } })); await go('/bmi', 2500);
+    await btn('חשב BMI').first().click(); await p.waitForTimeout(800);
+    const result = await p.getByText(/טווח תקין|עודף משקל|תת-משקל|השמנה/).count();
     await go('/profile', 2500);
     const tile = await btn('BMI').count();
-    ok('9. מתחת לגיל 18 – אין סיווג BMI של מבוגרים', noCalc && note > 0 && tile === 0, 'אין מחשבון, הסבר על עקומות גדילה, אין כפתור BMI בפרופיל');
+    await go('/', 2500);
+    const kcal = await p.getByText(/הוסף קלוריות|הזנה ידנית/).count();
+    const left = await p.getByText(/נשארו|נצרכו/).count();
+    await p.screenshot({ path: 'docs/screenshots/v4/age15-home.png' });
+    ok('9. כל גיל – אותם פיצ׳רים (גיל 15)', result > 0 && tile > 0 && kcal > 0 && left > 0, 'BMI מחושב, כפתור BMI בפרופיל, ספירת קלוריות בבית');
   });
 
   await step('10. אזורי לחיצה ≥ 44×44 (בית, פרופיל, תכנון, פלוס)', async () => {
