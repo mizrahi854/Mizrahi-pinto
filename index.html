@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    
+    <title>MIZRAHI FITNESS</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <meta name="theme-color" content="#0B0705">
+<link rel="icon" href="/Mizrahi-pinto/favicon.ico"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0705">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIZRAHI">
+<link rel="apple-touch-icon" href="/Mizrahi-pinto/apple-touch-icon.png">
+<link rel="manifest" href="/Mizrahi-pinto/manifest.webmanifest">
+<style>html,body{background:#070403;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}</style>
+<style>html,body{background:#8A2B03}#root:empty{min-height:100vh;background:#8A2B03 url(/Mizrahi-pinto/splash.jpg) center/cover no-repeat}</style></head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/Mizrahi-pinto/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/Mizrahi-pinto/_expo/static/js/web/__common-52c0ec7f4e54372c49b83c133da94d56.js" defer></script><script src="/Mizrahi-pinto/_expo/static/js/web/entry-6ca19d75de95acc0c12279aa519a2c36.js" defer></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('/Mizrahi-pinto/sw.js',{scope:'/Mizrahi-pinto/'}).then(function(r){r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__mpReloaded){window.__mpReloaded=1;location.reload()}})})}(function(){var cur=(document.querySelector('script[src*="/entry-"]')||{}).src||'';cur=cur.split('/').pop();var busy=0;function check(){if(busy||!cur||!navigator.onLine)return;busy=1;fetch('/Mizrahi-pinto/index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/entry-[a-f0-9]+\.js/);busy=0;if(m&&m[0]!==cur&&!window.__mpReloaded){window.__mpReloaded=1;var go=function(){location.reload()};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).then(go,go)}else go()}}).catch(function(){busy=0})}window.addEventListener('load',function(){setTimeout(check,1500)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,600000)})();</script></body>
+</html>
